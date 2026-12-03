@@ -166,6 +166,10 @@
 
   .class-list-table{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:8px 18px;}
 
+  .empty-class{grid-column:1/-1;padding:22px;border:1px solid var(--line);border-radius:var(--radius);background:var(--orange-tint);margin-bottom:6px;}
+  .empty-class{grid-column:1/-1;padding:22px;border:1px solid var(--line);border-radius:var(--radius);background:var(--orange-tint);margin-bottom:6px;}
+  .empty-class h3{margin:0 0 4px;font-size:15px;}
+  .empty-class p{margin:0;color:var(--dim);font-size:13px;}
   .add-class-card{border:1.5px dashed var(--line);border-radius:var(--radius);display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:6px;color:var(--dim);font-weight:700;font-size:13px;min-height:122px;cursor:pointer;}
   .add-class-card:hover{border-color:var(--orange);color:var(--orange-dark);}
@@ -241,12 +245,16 @@
   .search{width:220px;max-width:100%;}
   @media (max-width:600px){.search{width:100%;}}
 
+  .report-filters{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 14px;}
+  .report-filter{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--dim);min-width:200px;}
+  .report-filter select{min-width:200px;font-weight:600;}
+  @media (max-width:600px){ .report-filter,.report-filter select{width:100%;min-width:0;} }
   .tabs{display:flex;background:#eceef1;padding:4px;border-radius:10px;}
   .tab{border:0;background:transparent;color:#627590;border-radius:8px;padding:9px 15px;font-weight:750;font-size:12.5px;}
   .tab.active{background:#fff;color:var(--orange-dark);box-shadow:0 2px 8px rgba(23,51,91,0.13);}
 
   /* ---------- Administrator ---------- */
-  .person{display:flex;align-items:center;gap:10px;}
+  .user-cell{display:flex;align-items:center;gap:10px;}
   .avatar{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#eceef1;color:#4b5565;font-size:12px;font-weight:750;flex:none;}
   .avatar.admin{background:var(--orange-tint);color:#b84a1f;}
   .chip-link{display:inline-block;margin:0 6px 4px 0;padding:3px 10px;border-radius:14px;background:#f3f4f6;color:inherit;border:0;font-size:12px;font-weight:650;}
@@ -257,8 +265,15 @@
   .btn.danger:hover{background:#b93b34;}
   #modalBody select{width:100%;}
   #modalBody input[type=checkbox]{width:auto;padding:0;}
-  .check-list{display:grid;gap:8px;margin-top:2px;}
-  .check-list label{display:flex;align-items:center;gap:9px;font-size:13px;}
+  /* On/off switch (a styled checkbox) for an account's status. */
+  .switch-row{display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer;}
+  #modalBody input.switch{appearance:none;-webkit-appearance:none;width:40px;height:22px;flex:none;margin:0;padding:0;border:0;border-radius:11px;background:#c9ced6;position:relative;cursor:pointer;transition:background .15s;}
+  #modalBody input.switch::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s;}
+  #modalBody input.switch:checked{background:var(--teal);}
+  #modalBody input.switch:checked::after{left:21px;}
+  #modalBody input.switch:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+  #modalBody input.switch:disabled{opacity:.55;cursor:not-allowed;}
+  .switch-text{font-size:13px;font-weight:650;}
   .you{margin-left:2px;padding:2px 8px;border-radius:10px;background:var(--orange-tint);color:var(--orange-dark);font-size:10px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;}
   .adm-list{display:grid;gap:12px;margin-top:6px;}
   .adm-row{display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid #eceef0;font-size:13px;}
@@ -352,88 +367,105 @@
   .toast.err .dot-ok{background:#f87171;}
 
   /* ---------- Login ---------- */
-  .login-screen{--lr-blue:#1A53CE;--lr-line:#EDE4DC;display:none;position:fixed;inset:0;z-index:60;overflow:auto;color:#191A1C;font-family:'Public Sans',system-ui,sans-serif;
+  .login-screen{--login-blue:#1A53CE;--login-line:#EDE4DC;display:none;position:fixed;inset:0;z-index:60;overflow:auto;color:#191A1C;font-family:'Public Sans',system-ui,sans-serif;
     background:radial-gradient(1200px 800px at 50% 40%,#232326 0%,rgba(35,35,38,0) 70%),linear-gradient(165deg,#1d1e21 0%,#131416 55%,#0b0b0c 100%);}
   body.signed-out .login-screen{display:grid;place-items:center;padding:28px 16px;}
   body.signed-out .app,body.signed-out .modal-scrim{display:none;}
-  .lr-bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;}
-  .lr-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 0%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 45%,#000 0%,transparent 72%);}
-  .lr-glow{position:absolute;border-radius:50%;filter:blur(70px);}
-  .lr-glow-1{width:640px;height:640px;left:-200px;bottom:-240px;background:rgba(255,106,10,.5);filter:blur(100px);}
-  .lr-glow-2{width:520px;height:520px;right:-160px;top:-200px;background:rgba(255,170,60,.3);filter:blur(100px);}
-  .lr-glow-3{width:760px;height:520px;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,115,21,.16);filter:blur(110px);}
-  .lr-waves{position:absolute;inset:0;width:100%;height:100%;animation:lrDrift 18s ease-in-out infinite alternate;}
-  .lr-waves path{fill:none;stroke:url(#lrWave);stroke-width:1.5;}
-  .lr-waves .glow{filter:drop-shadow(0 0 7px rgba(255,115,21,.55));}
-  .lr-waves .top{opacity:.5;}
-  @keyframes lrDrift{from{transform:translate3d(-8px,6px,0) scale(1.01);}to{transform:translate3d(10px,-8px,0) scale(1.03);}}
-  .lr-dust i{position:absolute;border-radius:50%;background:#ffb27a;box-shadow:0 0 12px 2px rgba(255,115,21,.55);opacity:.55;animation:lrFloat 9s ease-in-out infinite alternate;}
-  @keyframes lrFloat{from{transform:translateY(0);opacity:.25;}to{transform:translateY(-22px);opacity:.7;}}
+  .login-bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;}
+  .login-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 0%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 45%,#000 0%,transparent 72%);}
+  .login-glow{position:absolute;border-radius:50%;filter:blur(70px);}
+  .login-glow-1{width:640px;height:640px;left:-200px;bottom:-240px;background:rgba(255,106,10,.5);filter:blur(100px);}
+  .login-glow-2{width:520px;height:520px;right:-160px;top:-200px;background:rgba(255,170,60,.3);filter:blur(100px);}
+  .login-glow-3{width:760px;height:520px;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,115,21,.16);filter:blur(110px);}
+  .login-waves{position:absolute;inset:0;width:100%;height:100%;animation:loginDrift 18s ease-in-out infinite alternate;}
+  .login-waves path{fill:none;stroke:url(#loginWave);stroke-width:1.5;}
+  .login-waves .glow{filter:drop-shadow(0 0 7px rgba(255,115,21,.55));}
+  .login-waves .top{opacity:.5;}
+  @keyframes loginDrift{from{transform:translate3d(-8px,6px,0) scale(1.01);}to{transform:translate3d(10px,-8px,0) scale(1.03);}}
+  .login-dust i{position:absolute;border-radius:50%;background:#ffb27a;box-shadow:0 0 12px 2px rgba(255,115,21,.55);opacity:.55;animation:loginFloat 9s ease-in-out infinite alternate;}
+  @keyframes loginFloat{from{transform:translateY(0);opacity:.25;}to{transform:translateY(-22px);opacity:.7;}}
 
-  .lr-card{position:relative;z-index:2;width:min(clamp(420px,24vw,460px),100%);margin:auto;background:#fff;border-radius:30px;padding:64px clamp(28px,5vw,46px) 58px;
-    box-shadow:0 0 0 1px rgba(255,255,255,.1),0 50px 100px -36px rgba(255,115,21,.38),0 34px 70px -24px rgba(0,0,0,.7);animation:lrRise .6s cubic-bezier(.2,.8,.2,1) both;}
-  .lr-card::before{content:'';position:absolute;left:30px;right:30px;top:0;height:3px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,rgba(255,115,21,0),var(--orange) 25%,#ffb347 75%,rgba(255,179,71,0));}
-  @keyframes lrRise{from{opacity:0;transform:translateY(22px) scale(.97);}to{opacity:1;transform:none;}}
-  .lr-card.shake{animation:lrShake .38s ease;}
-  @keyframes lrShake{20%{transform:translateX(-7px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(3px);}}
-  .lr-card > *{animation:lrIn .5s ease both;}
-  .lr-card > :nth-child(1){animation-delay:.12s;}.lr-card > :nth-child(2){animation-delay:.18s;}.lr-card > :nth-child(3){animation-delay:.24s;}
-  .lr-card > :nth-child(4){animation-delay:.3s;}.lr-card > :nth-child(5){animation-delay:.36s;}
-  @keyframes lrIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
-  .lr-logo{display:block;width:200px;height:auto;margin:0 auto 36px;}
-  .lr-title{color:#191A1C;font-size:29px;font-weight:800;text-align:center;margin:0 0 44px;letter-spacing:-.025em;}
-  .lr-title::after{content:'';display:block;width:34px;height:3px;border-radius:2px;margin:10px auto 0;background:var(--orange);}
+  .login-card{position:relative;z-index:2;width:min(clamp(420px,24vw,460px),100%);margin:auto;background:#fff;border-radius:30px;padding:64px clamp(28px,5vw,46px) 58px;
+    box-shadow:0 0 0 1px rgba(255,255,255,.1),0 50px 100px -36px rgba(255,115,21,.38),0 34px 70px -24px rgba(0,0,0,.7);animation:loginRise .6s cubic-bezier(.2,.8,.2,1) both;}
+  .login-card::before{content:'';position:absolute;left:30px;right:30px;top:0;height:3px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,rgba(255,115,21,0),var(--orange) 25%,#ffb347 75%,rgba(255,179,71,0));}
+  @keyframes loginRise{from{opacity:0;transform:translateY(22px) scale(.97);}to{opacity:1;transform:none;}}
+  .login-card.shake{animation:loginShake .38s ease;}
+  @keyframes loginShake{20%{transform:translateX(-7px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(3px);}}
+  .login-card > *{animation:loginIn .5s ease both;}
+  .login-card > :nth-child(1){animation-delay:.12s;}.login-card > :nth-child(2){animation-delay:.18s;}.login-card > :nth-child(3){animation-delay:.24s;}
+  .login-card > :nth-child(4){animation-delay:.3s;}.login-card > :nth-child(5){animation-delay:.36s;}
+  @keyframes loginIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .login-logo{display:block;width:200px;height:auto;margin:0 auto 36px;}
+  .login-title{color:#191A1C;font-size:29px;font-weight:800;text-align:center;margin:0 0 44px;letter-spacing:-.025em;}
+  .login-title::after{content:'';display:block;width:34px;height:3px;border-radius:2px;margin:10px auto 0;background:var(--orange);}
 
-  .lr-field{margin-bottom:22px;}
-  .lr-input-wrap{position:relative;}
-  .lr-card .lr-input{width:100%;height:60px;border:1.5px solid #E3DED8;border-radius:18px;padding:0 52px 0 52px;font-size:16px;color:#191A1C;background:#FBFAF9;outline:none;transition:border-color .16s,box-shadow .16s,background .16s;}
-  .lr-card .lr-input:hover{border-color:#D3CCC4;}
-  .lr-card .lr-input::placeholder{color:#B4B7BC;}
-  .lr-card .lr-input:focus{background:#fff;border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,115,21,.14);}
-  .lr-card .lr-input[aria-invalid="true"]{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,115,21,.14);}
-  .lr-label{display:block;margin:0 0 10px;font-size:14.5px;font-weight:650;color:#2A2D31;letter-spacing:.005em;transition:color .16s;}
-  .lr-field:focus-within .lr-label{color:var(--orange-dark);}
-  .lr-input-icon{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#A3A6AB;pointer-events:none;transition:color .16s;}
-  .lr-input-icon svg{width:20px;height:20px;}
-  .lr-input-wrap:focus-within .lr-input-icon{color:var(--orange);}
-  .lr-ok{position:absolute;right:14px;top:50%;width:19px;height:19px;transform:translateY(-50%) scale(.5);opacity:0;color:#16a34a;transition:opacity .18s,transform .18s;pointer-events:none;}
-  .lr-ok svg{width:19px;height:19px;}
-  .lr-input:not(:placeholder-shown):valid ~ .lr-ok{opacity:1;transform:translateY(-50%) scale(1);}
-  .lr-reveal{position:absolute;top:0;right:0;bottom:0;width:52px;border:0;background:transparent;color:#A3A6AB;display:grid;place-items:center;border-radius:0 18px 18px 0;}
-  .lr-reveal:hover{color:var(--orange-dark);}
-  .lr-reveal:focus-visible{outline:2px solid var(--orange);outline-offset:-2px;}
-  .lr-reveal svg{width:19px;height:19px;}
-  .lr-forgot{text-align:right;margin:4px 2px 36px;}
-  .lr-link-blue{border:0;background:none;padding:0;color:var(--lr-blue);font-size:14px;font-weight:600;}
-  .lr-link-blue:hover{text-decoration:underline;}
-  .lr-card .feedback{margin:0 0 20px;font-size:13.5px;padding:11px 14px;border-radius:14px;}
-  .lr-card .feedback[hidden]{display:none;}
-  .lr-btn{position:relative;overflow:hidden;width:100%;height:62px;border:0;border-radius:18px;font-size:16.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;transition:filter .15s,transform .08s,box-shadow .15s,background .15s;}
-  .lr-btn:active{transform:translateY(1px) scale(.995);}
-  .lr-btn:focus-visible{outline:2px solid var(--orange);outline-offset:2px;}
-  .lr-btn-primary{background:linear-gradient(180deg,#ff8a4d 0%,var(--orange) 55%,var(--orange-dark) 100%);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 16px 28px -12px rgba(255,115,21,.85);}
-  .lr-btn-primary::after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-90px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);}
-  .lr-btn-primary:hover{filter:brightness(1.04);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 20px 34px -12px rgba(255,115,21,.95);}
-  .lr-btn-primary:hover::after{left:120%;transition:left .65s ease;}
-  .lr-btn-primary svg{width:18px;height:18px;transition:transform .15s;}
-  .lr-btn-primary:hover svg{transform:translateX(3px);}
+  .login-field{margin-bottom:22px;}
+  .login-input-wrap{position:relative;}
+  .login-card .login-input{width:100%;height:60px;border:1.5px solid #E3DED8;border-radius:18px;padding:0 52px 0 52px;font-size:16px;color:#191A1C;background:#FBFAF9;outline:none;transition:border-color .16s,box-shadow .16s,background .16s;}
+  .login-card .login-input:hover{border-color:#D3CCC4;}
+  .login-card .login-input::placeholder{color:#B4B7BC;}
+  .login-card .login-input:focus{background:#fff;border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,115,21,.14);}
+  .login-card .login-input[aria-invalid="true"]{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,115,21,.14);}
+  .login-label{display:block;margin:0 0 10px;font-size:14.5px;font-weight:650;color:#2A2D31;letter-spacing:.005em;transition:color .16s;}
+  .login-field:focus-within .login-label{color:var(--orange-dark);}
+  .login-input-icon{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#A3A6AB;pointer-events:none;transition:color .16s;}
+  .login-input-icon svg{width:20px;height:20px;}
+  .login-input-wrap:focus-within .login-input-icon{color:var(--orange);}
+  .login-ok{position:absolute;right:14px;top:50%;width:19px;height:19px;transform:translateY(-50%) scale(.5);opacity:0;color:#16a34a;transition:opacity .18s,transform .18s;pointer-events:none;}
+  .login-ok svg{width:19px;height:19px;}
+  .login-input:not(:placeholder-shown):valid ~ .login-ok{opacity:1;transform:translateY(-50%) scale(1);}
+  .login-reveal{position:absolute;top:0;right:0;bottom:0;width:52px;border:0;background:transparent;color:#A3A6AB;display:grid;place-items:center;border-radius:0 18px 18px 0;}
+  .login-reveal:hover{color:var(--orange-dark);}
+  .login-reveal:focus-visible{outline:2px solid var(--orange);outline-offset:-2px;}
+  .login-reveal svg{width:19px;height:19px;}
+  .login-forgot{text-align:right;margin:4px 2px 36px;}
+  .login-link-blue{border:0;background:none;padding:0;color:var(--login-blue);font-size:14px;font-weight:600;}
+  .login-link-blue:hover{text-decoration:underline;}
+  .login-card .feedback{margin:0 0 20px;font-size:13.5px;padding:11px 14px;border-radius:14px;}
+  .login-card .feedback[hidden]{display:none;}
+  .login-btn{position:relative;overflow:hidden;width:100%;height:62px;border:0;border-radius:18px;font-size:16.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;transition:filter .15s,transform .08s,box-shadow .15s,background .15s;}
+  .login-btn:active{transform:translateY(1px) scale(.995);}
+  .login-btn:focus-visible{outline:2px solid var(--orange);outline-offset:2px;}
+  .login-btn-primary{background:linear-gradient(180deg,#ff8a4d 0%,var(--orange) 55%,var(--orange-dark) 100%);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 16px 28px -12px rgba(255,115,21,.85);}
+  .login-btn-primary::after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-90px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);}
+  .login-btn-primary:hover{filter:brightness(1.04);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 20px 34px -12px rgba(255,115,21,.95);}
+  .login-btn-primary:hover::after{left:120%;transition:left .65s ease;}
+  .login-btn-primary svg{width:18px;height:18px;transition:transform .15s;}
+  .login-btn-primary:hover svg{transform:translateX(3px);}
+  /* Prototype only: the test accounts panel on the right of the sign-in screen. Not part of the real page. */
+  .login-testing{position:fixed;z-index:3;right:28px;top:50%;transform:translateY(-50%);width:320px;max-height:calc(100vh - 56px);overflow:auto;
+    background:rgba(255,255,255,.96);border-radius:22px;padding:20px 18px 14px;box-shadow:0 24px 60px -24px rgba(0,0,0,.55);}
+  .login-testing-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .login-testing-head h2{margin:0;font-size:17px;font-weight:800;color:#191A1C;}
+  .login-testing-head span{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--orange-dark);background:#FFF1E6;border-radius:8px;padding:4px 8px;}
+  .login-testing-sub{margin:6px 0 12px;font-size:12.5px;color:#6B6F76;}
+  .login-testing-group{margin:12px 0 6px;font-size:11.5px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:#8A8D92;}
+  .login-account{display:block;width:100%;text-align:left;border:1.5px solid #EDE4DC;background:#FBFAF9;border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:border-color .15s,background .15s;}
+  .login-account:hover,.login-account:focus-visible{border-color:var(--orange);background:#fff;outline:none;}
+  .login-account strong{display:block;font-size:13.5px;color:#191A1C;}
+  .login-account small{display:block;font-size:12px;color:#6B6F76;margin-top:2px;}
+  .login-account code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:#2A2D31;background:#F3EFEA;border-radius:6px;padding:1px 5px;}
+  @media (max-width:1180px){
+    body.signed-out .login-screen{display:flex;flex-direction:column;align-items:center;gap:18px;}
+    .login-testing{position:relative;right:auto;top:auto;transform:none;width:min(460px,100%);max-height:none;}
+  }
   @media (max-width:520px){
-    .lr-dust,.lr-glow-2{display:none;}
-    .lr-card{padding:44px 22px 38px;border-radius:24px;}
-    .lr-logo{width:176px;margin-bottom:24px;}
-    .lr-title{font-size:26px;margin-bottom:30px;}
+    .login-dust,.login-glow-2{display:none;}
+    .login-card{padding:44px 22px 38px;border-radius:24px;}
+    .login-logo{width:176px;margin-bottom:24px;}
+    .login-title{font-size:26px;margin-bottom:30px;}
   }
   @media (min-width:521px) and (max-height:820px){
-    .lr-card{padding:34px 40px 32px;}
-    .lr-logo{width:170px;margin-bottom:16px;}
-    .lr-title{font-size:25px;margin-bottom:22px;}
-    .lr-label{margin-bottom:7px;font-size:14px;}
-    .lr-card .lr-input{height:52px;}
-    .lr-field{margin-bottom:14px;}
-    .lr-forgot{margin:2px 2px 20px;}
-    .lr-btn{height:54px;}
+    .login-card{padding:34px 40px 32px;}
+    .login-logo{width:170px;margin-bottom:16px;}
+    .login-title{font-size:25px;margin-bottom:22px;}
+    .login-label{margin-bottom:7px;font-size:14px;}
+    .login-card .login-input{height:52px;}
+    .login-field{margin-bottom:14px;}
+    .login-forgot{margin:2px 2px 20px;}
+    .login-btn{height:54px;}
   }
-  @media (prefers-reduced-motion:reduce){ .lr-card,.lr-card > *,.lr-waves,.lr-dust i{animation:none;} .lr-btn-primary::after{display:none;} }
+  @media (prefers-reduced-motion:reduce){ .login-card,.login-card > *,.login-waves,.login-dust i{animation:none;} .login-btn-primary::after{display:none;} }
 
   @media print{
     body{background:#fff;}
@@ -452,11 +484,11 @@
 
 <!-- ================= LOGIN ================= -->
 <main class="login-screen" id="login">
-  <div class="lr-bg" aria-hidden="true">
-    <div class="lr-grid"></div>
-    <span class="lr-glow lr-glow-3"></span><span class="lr-glow lr-glow-1"></span><span class="lr-glow lr-glow-2"></span>
-    <svg class="lr-waves" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid slice">
-      <defs><linearGradient id="lrWave" x1="0" y1="0" x2="1" y2="0">
+  <div class="login-bg" aria-hidden="true">
+    <div class="login-grid"></div>
+    <span class="login-glow login-glow-3"></span><span class="login-glow login-glow-1"></span><span class="login-glow login-glow-2"></span>
+    <svg class="login-waves" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="loginWave" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stop-color="#FF7315" stop-opacity="0"/><stop offset=".25" stop-color="#FF8A3D" stop-opacity=".95"/>
         <stop offset=".62" stop-color="#FFC15A" stop-opacity=".7"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/>
       </linearGradient></defs>
@@ -496,39 +528,48 @@
         <path d="M183,858 C400,705 470,620 720,620 C990,620 1200,590 1536,430.4"/>
       </g>
     </svg>
-    <div class="lr-dust"><i style="left:8%;top:22%;width:5px;height:5px;animation-delay:-0s"></i><i style="left:14%;top:71%;width:3px;height:3px;animation-delay:-3.2s"></i><i style="left:23%;top:38%;width:4px;height:4px;animation-delay:-6.4s"></i><i style="left:31%;top:88%;width:3px;height:3px;animation-delay:-1.6s"></i><i style="left:46%;top:12%;width:4px;height:4px;animation-delay:-4.800000000000001s"></i><i style="left:58%;top:79%;width:5px;height:5px;animation-delay:-8s"></i><i style="left:66%;top:26%;width:3px;height:3px;animation-delay:-3.2s"></i><i style="left:74%;top:61%;width:4px;height:4px;animation-delay:-0s"></i><i style="left:82%;top:18%;width:5px;height:5px;animation-delay:-6.4s"></i><i style="left:90%;top:47%;width:3px;height:3px;animation-delay:-1.6s"></i><i style="left:93%;top:83%;width:4px;height:4px;animation-delay:-4.800000000000001s"></i><i style="left:4%;top:52%;width:3px;height:3px;animation-delay:-8s"></i></div>
+    <div class="login-dust"><i style="left:8%;top:22%;width:5px;height:5px;animation-delay:-0s"></i><i style="left:14%;top:71%;width:3px;height:3px;animation-delay:-3.2s"></i><i style="left:23%;top:38%;width:4px;height:4px;animation-delay:-6.4s"></i><i style="left:31%;top:88%;width:3px;height:3px;animation-delay:-1.6s"></i><i style="left:46%;top:12%;width:4px;height:4px;animation-delay:-4.800000000000001s"></i><i style="left:58%;top:79%;width:5px;height:5px;animation-delay:-8s"></i><i style="left:66%;top:26%;width:3px;height:3px;animation-delay:-3.2s"></i><i style="left:74%;top:61%;width:4px;height:4px;animation-delay:-0s"></i><i style="left:82%;top:18%;width:5px;height:5px;animation-delay:-6.4s"></i><i style="left:90%;top:47%;width:3px;height:3px;animation-delay:-1.6s"></i><i style="left:93%;top:83%;width:4px;height:4px;animation-delay:-4.800000000000001s"></i><i style="left:4%;top:52%;width:3px;height:3px;animation-delay:-8s"></i></div>
   </div>
 
-  <form class="lr-card" id="loginForm" novalidate>
-    <img class="lr-logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAM4AAAAlCAYAAAAKnNaFAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAA2oSURBVHgB7VxNbhtHFn7VpCTKCjDKCdwCJo6MLEJvMw5MnUDSCUxh4CCYje0TiDqB5M0giA2IPoHpE5iBk9maXhiilIU7JwgHsC1aYnfle9XVVHezf6pJS7Kd/iBBVLO6ft9fvfeqBJUocc5YXV21PaLXwf8W0Uq/33foE4ZFJUqUKIyScUqUmAIl45QoMQVKxilRYgqUjFOixBQoGadEiSlQMk6JElOgZJwSJaZANe2Lk/98Vz85EQ3Lsq4KQcvBcylp4El6OT/n9ub/+78ezQDbtpdrtRrXbfP/lUpl8OrVq5nqLFHiIjDBOG/ufN+0SN4enVLDEqQ4BT8RsJoanVr07s73Dr7qWpXKzuJPXYcMwMyysLjYRKXrUoi6J+WYKT3XpWvXrw+ElD1Emh9XUHdWhBkR6QbK3RKoB/XVpWZABdSB5wOTeoJ+gYnrad8Ph8Oe4ziDoOx8rXZ33K6UA2FZDsby9Pd+v00lPnuI4MPxjw1buqN9fGxQYQjnysPnK3mlrl27tgEC240QeAZQbitOiN988039ZDS6jXqY+ZbJECDyvffHxzsB8ccBJmyCyfYppy88BqjG/Yy2HQiWNdOUEsWE8/MNsqy67icLjk7a+ywsWODIoH3P652cnHTTxpXS1joW3uY6uD1iAQOmPx0OOyb1pEELsgZ/xnw5gcAqmnLD5SlEh7BEeiaWCLfvQiBbLNB8GnOCsZkIz7Q6g/nWa9NDPV2lcXymcZ+RIUFPg6+uX98Fsd2TNBtOXfcFBkATajAHGPg9aIkNTMTaNBOIFm+BaQYguic5bdueEC/A4Gvhxf56dfV1IDACwkliQskanmj32upq+2Q4vB/WctDU+yCCjUj7lkUYF9d1/+joqJPYIa0hQUT3grZUDZhH6TfK49tAme2vVld3srRm0jiY0PFs3wsRO0tkjwkXZaggMMYn5BM/wyHXXcsqr9oXYpfnRgRj0kMPxoY1GWBO9476/Z34+zzX+HObPwcCUs/ZLsbQDOZbrw23t6KcAz7TSJvOCcw04NR7dPlgyfeMJ4WKQgifyE0A4gSDP0lrBxJ0GYu1rZkwrS/NhVrtieo0M02t9kIy0yTD5rpYOsa/+CeezS8usrRvGWhoG0S2//X166ZrZWumeSanslQmoQRswDQg9jztzRYIC6qMufHhj72l5j0DQk03mGZhgRVJM62cxXua82Qa7uhHwjQBbEju7cJv8cQXMA25HUisxHGDqdaJCZnBphJRG78sCR8LX0r7TYIYmRlY8gVSHt93ddkd/XkMNjXjzFr1pe74Gb8DqXwf7W4yUfJf/N+JDlXuMkFSDkCwy5pp7KBuvPtA9Y3r9MdmDDDs3QituO5Wnkk3goCKjA/t8rhYG85VKjfwdys8p0ArSzCwSTbH9BFiXkpYn2oFjoBZzac0aNu2RR8Z2GwDge3MYs8bgtV/K+G5esaLjH3XVrgf2ux4ERADzI+xBGaCPzw42AtXBMHEdQWCwJ6DOUr+QkegGAaLz/Z5Qn86sXoIBLlLzFhZ8Lxt9NVO61sRMKNCoITf30kzPQOEmVZpJyk3+wcH3VixHua0i34yg9X1e9tY/3bS+mN/tA76UHWyEMC+r5VYDoSdK1nQ0AC13PfIu8G/0hObUorHBu+ZmTbTIioNEqVwGtK0wQeGnWEWOiC0zfiiKAnrS20fZ7b+ThJhwmZvRSS7Jo4AbNsrou7311KYZlwPiGvcLm+Ic03aDIYugrHmCNrG+NW4st9php1Mc5aVOj6eU2aq8TxBKKWtf6jOnd8PD++lCdcqCC3f/BD04MrD38IT08NvB06FljdyW9iP3aLJgTU8U7sXA5Ke97giBNdL+r3bqeXh2YBkuJ8gXYK27Yg0SmqSJvts2le031FeKYPx6TjVxOTDjNjMaKMXc0A4mYQErxHp+ULczQ5/dXRwkCm1w6hIuYe5v6vrXF5aWrLJX+sstGdhGoZ2Bti63R4TbN47MqQduQ95XjdmHuyf2NTyxycE/22lFHfyGNdiVzLlQMhkIuPYzdKj503hS/sIvCzCj3US0uAGTxYG1+ZfdLrJNuo83JATfQHDHB0e3siSnjxJ6NMWZUBO6UHkvqJ/WyzBTbXbBMAYWQuNNiKMJhPmNwbnrLD8B00Jpe1C2uvEdXOtESu/b5lQm/WQBw0CcTPvHeUiDq2faR8i6wXBoN3eEzCYb6pKQb+AMeyccg0EO1+DGXaWliodsdeNLOziw+dtmuxkI3fv5NuliV6TtE1hlnRjO9nFYsOX/62yvXPcxlQc7XC/UPsfNAWgXX8pUj5JgJwXsDkfSBMrhHxCnOUINDsDYJa1/MrSaSEOFx5Oode2SB8sP7A+huczrBMvZxLErlqebIN5DLSDtMHZ+8dvR/vvfrjZERY9WPzp125SSbteX5bDoZ1fZXqgzwTxLARsLtWCK19+wTiPEYR4Sh8AMKecIuXfvn1bqPxFASbWS5oSynEE03D8gD1oR0eOybthM5s1D2JLz0zeU1kqYhzzJ5ngJTW1IqqLj37tvvn3zQeIo90lU0jakC5tvLtzsysq1a14uk1tOKx7BtWAEXMdDEkIB/TGgz8PRokhbkJNC69gPefh/VOE63l1nbFwVfga2C5iwhYVACHYMzmOog4Q8z6HmCajzP/JACpz4NStthYqo6vMEFQMDemOXiMWtPVFgrmWB87/ooJQ6j0I5l0As3xOCKWkbHh+0HT83TQz6U0pSLSL3Y48tKxdCMTc1CG2ZkA4dF6AIP7TpJxinC/bas+yeYxgKMy2bZLFAqIWyf3jH286IdPNpnMAbyTHNnEatNeL/P3HNpVQez+Oy7C3MpaS4sN3CLAbvKcyJIoFeovjzI3dCSXnBgHjVtarsGaWw9aMzizo0gUjch6HN/nCqqxxzAajcqgApCvCqtcxeUe7O43AfnvKnlSVXAn365fs9cpzJ/5dwPlwnN8XcZ2z+x+xEo6qs/dSzdnBgfIWig9kjhrAQVv3Ix5ZuIinSoe6BEwcZOP9ypVHv+1d+fn5iiCxZe5ylbafvqPgmLyBBTUyDZWzIVt7OJcleT5mKHdrOL+OGQbMwowScv87dPEYZ5BzH8YpMdB0RdOhOO2HLgEWZ0anfckaaPHhr74GMoK/aRvWamZSy1DCQD1v5GwAu5dEAB81PFJmtz+/vrv3xsdwXkj6qT9O8H9Y63A6VFp8hRFfZ3neZmUKLGzuX7z74V+ZkVrWQDI/gkwVS6jgm9PrDYw0lZ/6sJv0FTNUMIHuWYAsDRPxFLWJLNEMPohYDCoN8gIkeCVGG6x1SGeNqD7keNxENOCbG6Q9D7CpBu+U2H175/v9LO0Ds63QhGLwpkG+Jjb9r9kWD5iFs1c5jd7VdrnIkSpJUodd4vQ3RvyIgfDTcjKhhM2lSfAzqybICk8rG6YteAi/pUvA+Og0fC1NaJ8mGAjcT0/nqq4zNz/vDIejOmI22yZHD+BmHEv+k1ptb/79+7uGC6HOk0D7kPKYFHQzC8u6jYnei0X1S49aFE5eAdP423mA96dfcxbz2QlSXr9uUllI+653dvCswV7Di76rYsI5wAwE6fRkdGq9OH47+hNMw1HZBhkAYYFu8JnNtUiW7wwQITWeCDAnH1CD5tpn7xtHkqVBnz8VD840cF03ss/08s3dIvmF54LIXgfr95XvSZ0A9tCRsz5wMpkH78l3muhjFFPjQ14P1Y2n4LDWEYYetiy8X1hoGxSz8avuDZCGjF7EHf6p4XRpyYkdN1jPKq8PrjXpEsFaJ7w3hsDcTRJuCUKZzX0jpldZ+3zeiegqzYAPwjh8XodTb+LPeYDVrPR5Qxg7GwrCJPv3U4UmrvC+ppl28lEHSJ/QR4BIXCfj3EyCUG5nnexkBuRj2WyZfIh9XJVmBDNNVYithZTrodj2BJdveTMeatPHBJ4VyEsa5E2QThZs02cKSMUWpOv6+IIOKfkSkG/J855aljXwPG8ZXrRbp57XxNfLKijKJyCDo9BS3sXaOfhoD2e8AccU8b2ODlnsxdtmwQCG30Tfn4XHh3fX+Uowzihnc5Xz8XiM8VuRrCkz28fvm5zkTIUQjiRvbeHn552sYuxu5PPfs5ht+ozNmlEdYBo+EUh5eyNOL/mMoU8+xmNwTXbEKMmLv+Ls5pvHHBSVnHYTgO+9QzkWevpA3oUgQeskhixYKOt1HjMVMxxfOMLZEupKqugYFW3wma7+jJklljqIVqmuKAYyTLNhLQPH187ilcqNLx6a3ebJgxT+GfZ8RvUnYofv+Qo/Dpgnsw4sPE+m8rLkuWD9w0wN+oyhYySbWQJHH1Vu8ue5anWHLhnxvQ7QTFsnXmcO7FIeXWmaOjk+Xpn1xCpDmWr6WECTP7+58129QpW65CwAQVeF1IeaLGgX13uJeE7vyqPkczh50O7iJlTvPUiwDRfBq7Efni+O87w/KkJ0hsfHvTSzIKgDanrvZDRqBu9LP43jcf/wsBuU5Xy1Vf/OrFTABFHteP5lc92ssnxFb+yRk7f3CurXN4s6/NHK0ZpsYliVSpcMwfVJ3Q8vrDE09PHpjjqnH5hufr7aS4sDo4eHTlBWm9YrfMkKxnaV5xX9ftk/OHCKjiOM8DyN5yS7fISB9XH6blLZgCbQb743ga2IW8EYNU31QFNZpubZOmKsZIC/ALOPXxbN67HCAAAAAElFTkSuQmCC" alt="Scanmarker" width="206" height="37">
-    <h1 class="lr-title">Sign in</h1>
+  <form class="login-card" id="loginForm" novalidate>
+    <img class="login-logo" src="data:image/png;base64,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" alt="Scanmarker" width="206" height="37">
+    <h1 class="login-title">Sign in</h1>
 
-    <div class="lr-field">
-      <label class="lr-label" for="loginEmail">Email</label>
-      <div class="lr-input-wrap">
-        <span class="lr-input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
-        <input class="lr-input" id="loginEmail" type="email" name="email" autocomplete="username" placeholder="name@school.edu" aria-describedby="loginError">
-        <span class="lr-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span>
+    <div class="login-field">
+      <label class="login-label" for="loginEmail">Email</label>
+      <div class="login-input-wrap">
+        <span class="login-input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+        <input class="login-input" id="loginEmail" type="email" name="email" autocomplete="username" placeholder="name@school.edu" aria-describedby="loginError">
+        <span class="login-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span>
       </div>
     </div>
 
-    <div class="lr-field">
-      <label class="lr-label" for="loginPassword">Password</label>
-      <div class="lr-input-wrap">
-        <span class="lr-input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
-        <input class="lr-input" id="loginPassword" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" aria-describedby="loginError">
-        <button type="button" class="lr-reveal" id="loginReveal" aria-pressed="false" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <div class="login-field">
+      <label class="login-label" for="loginPassword">Password</label>
+      <div class="login-input-wrap">
+        <span class="login-input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+        <input class="login-input" id="loginPassword" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" aria-describedby="loginError">
+        <button type="button" class="login-reveal" id="loginReveal" aria-pressed="false" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
     </div>
 
-    <div class="lr-forgot"><button type="button" class="lr-link-blue" id="loginForgot" aria-expanded="false">Forgot password?</button></div>
-    <div class="feedback" id="loginForgotNote" hidden>Ask your school administrator to reset your access.</div>
+    <div class="login-forgot"><button type="button" class="login-link-blue" id="loginForgot" aria-expanded="false">Forgot password?</button></div>
+    <div class="feedback" id="loginForgotNote" hidden></div>
     <div class="feedback" id="loginNotice" hidden></div>
     <div class="feedback error" id="loginError" role="alert" hidden></div>
 
-    <button type="submit" class="lr-btn lr-btn-primary lg-submit">Sign in <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-
+    <button type="submit" class="login-btn login-btn-primary">Sign in <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
+
+  <!-- Prototype only: every test account, so each role can be tried. Not part of the real sign-in page. -->
+  <aside class="login-testing" aria-labelledby="loginTestingTitle">
+    <div class="login-testing-head">
+      <h2 id="loginTestingTitle">Test accounts</h2>
+      <span>Prototype only</span>
+    </div>
+    <p class="login-testing-sub">Click an account to fill in the sign-in form.</p>
+    <div id="loginTestingList"></div>
+  </aside>
 </main>
 
 <div class="app">
@@ -565,9 +606,13 @@
         <span class="icon-container"><svg class="navicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 17v-4M12.5 17v-6M15.5 17v-2.5"/></svg></span>
         <span class="nav-label">Reports</span>
       </button>
+      <button class="nav-item" data-view="schools" id="navSchools">
+        <span class="icon-container"><svg class="navicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M10 21v-5h4v5"/></svg></span>
+        <span class="nav-label">Schools</span>
+      </button>
       <button class="nav-item" data-view="administrator" id="navAdmin">
         <span class="icon-container"><svg class="navicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.3c2 .7 3.5 2.6 3.5 5.7"/></svg></span>
-        <span class="nav-label">Administrator</span>
+        <span class="nav-label">User management</span>
       </button>
     </nav>
     <div class="account" id="account" hidden>
@@ -575,6 +620,10 @@
         <span class="icon-container"><span class="user-avatar" id="accAvatar"></span></span>
         <span class="nav-label stack"><span id="accName"></span><small id="accRole"></small></span>
       </div>
+      <button type="button" class="nav-item" onclick="openOwnPassword()">
+        <span class="icon-container"><svg class="navicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+        <span class="nav-label">Change password</span>
+      </button>
       <button type="button" class="nav-item" onclick="signOut()">
         <span class="icon-container"><svg class="navicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/></svg></span>
         <span class="nav-label">Sign out</span>
@@ -648,6 +697,8 @@
                 <h1 class="page-title">Classes</h1>
                 <p class="sub">Pick a class to manage its roster, or create a new one.</p>
               </div>
+              <div class="actions">
+              <span data-teacher-slot></span>
               <div class="layout-toggle" role="group" aria-label="Layout">
                 <button type="button" class="layout-btn" id="classLayoutCards" title="Card view" onclick="setClassesLayout('cards')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
@@ -655,6 +706,8 @@
                 <button type="button" class="layout-btn" id="classLayoutList" title="List view" onclick="setClassesLayout('list')">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
                 </button>
+              </div>
+              <button class="btn btn-primary" id="addStudentAnyBtn">+ Add student</button>
               </div>
             </div>
             <div class="class-grid" id="classGrid"></div>
@@ -667,7 +720,7 @@
             <div class="top">
               <div>
                 <h1 class="page-title" id="classDetailTitle">Classes</h1>
-                <p class="sub">Manage the classroom with school-issued student IDs.</p>
+                <p class="sub">Manage the class roster and its students.</p>
               </div>
             </div>
             <div class="card">
@@ -675,7 +728,7 @@
               <div class="grid3" id="classDetails" style="margin-top:16px"></div>
             </div>
             <div class="section-head">
-              <div><h2>Students and devices</h2><div class="fine">Enter an ID like s40301234, upload a roster, or review the proposed LMS mapping.</div></div>
+              <div><h2>Students and devices</h2><div class="fine">Add students by name, upload a roster, or review the proposed LMS mapping.</div></div>
               <div class="actions">
                 <button class="btn" id="lmsBtn">LMS setup</button>
                 <button class="btn" id="uploadBtn">Upload CSV</button>
@@ -691,7 +744,7 @@
                 <table>
                   <thead><tr>
                     <th class="sortable" data-sort="name">Student <span class="arrow">↕</span></th>
-                    <th class="sortable" data-sort="id">School ID <span class="arrow">↕</span></th>
+                    <th class="sortable" data-sort="id">Student ID <span class="arrow">↕</span></th>
                     <th>Device SN</th><th>Link</th><th></th>
                   </tr></thead>
                   <tbody id="rosterRows"></tbody>
@@ -812,16 +865,9 @@
           <div class="top">
             <div>
               <h1 class="page-title">Reports</h1>
-              <p class="sub">Prepare a practice summary for families, conferences, or administrators.</p>
+              <p class="sub" id="reportsSub">Prepare a practice summary for families, conferences, or administrators.</p>
             </div>
             <div class="actions">
-              <div class="dropdown no-print" data-class-dropdown>
-                <button type="button" class="dropdown-trigger" onclick="toggleClassDropdown(this)">
-                  <span class="dropdown-trigger-label" data-dropdown-label></span>
-                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-                </button>
-                <div class="dropdown-menu" data-dropdown-menu></div>
-              </div>
               <div class="dropdown no-print" data-week-dropdown>
                 <button type="button" class="dropdown-trigger" onclick="toggleWeekDropdown(this)">
                   <span class="dropdown-trigger-label" data-dropdown-label></span>
@@ -831,9 +877,16 @@
               </div>
             </div>
           </div>
+          <!-- Report scope. Which filters show depends on the role: Administrator school > teacher > class;
+               school manager teacher > class; teacher class. "All" at each level gives a summary of the level below. -->
+          <div class="report-filters no-print">
+            <label class="report-filter" id="repSchoolWrap"><span>School</span><select id="repSchool"></select></label>
+            <label class="report-filter" id="repTeacherWrap"><span>Teacher</span><select id="repTeacher"></select></label>
+            <label class="report-filter" id="repClassWrap"><span>Class</span><select id="repClass"></select></label>
+          </div>
           <div class="toolbar no-print">
             <div class="left">
-              <div class="tabs">
+              <div class="tabs" id="reportTabs">
                 <button class="tab active" data-report="student">Student report</button>
                 <button class="tab" data-report="class">Class report</button>
               </div>
@@ -881,11 +934,13 @@
         <section id="administrator" class="view">
           <div class="top">
             <div>
-              <h1 class="page-title">Administrator</h1>
-              <p class="sub">Admins and teachers with access to this school dashboard.</p>
+              <h1 class="page-title">User management</h1>
+              <p class="sub" id="adminSub"></p>
             </div>
             <div class="actions">
-              <button class="btn btn-primary" id="addStaffBtn">+ Add team member</button>
+              <button class="btn btn-primary" id="addManagerBtn">+ Add school manager</button>
+              <button class="btn btn-primary" id="addUserBtn">+ Add teacher</button>
+              <button class="btn btn-primary" id="addStudentUsersBtn">+ Add student</button>
             </div>
           </div>
           <div class="grid3" id="adminStats"></div>
@@ -893,15 +948,57 @@
             <div class="rowhead">
               <div class="tabs" role="group" aria-label="Filter by role">
                 <button class="tab active" data-admin-role="all">All</button>
-                <button class="tab" data-admin-role="Admin">Admins</button>
+                <button class="tab" data-admin-role="Manager">School managers</button>
                 <button class="tab" data-admin-role="Teacher">Teachers</button>
               </div>
-              <input class="search" id="adminSearch" placeholder="Search name or email" aria-label="Search administrators">
+              <div class="rowhead">
+                <select id="adminSchool" aria-label="Filter by school"></select>
+                <input class="search" id="adminSearch" placeholder="Search name or email" aria-label="Search users">
+              </div>
             </div>
             <div class="table-scroll">
               <table>
-                <thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Classes</th><th>Status</th><th></th></tr></thead>
+                <thead id="adminHead"></thead>
                 <tbody id="adminRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Scanmarker administrators: kept apart from the school teams, and only administrators see or manage them. -->
+          <div class="card" id="adminAdminsCard" style="margin-top:16px">
+            <div class="rowhead">
+              <div>
+                <h3 style="margin:0">Scanmarker administrators</h3>
+                <p class="fine" style="margin:4px 0 0">Scanmarker staff. They see every school's team and usage totals. Schools never see this list.</p>
+              </div>
+              <button class="btn" id="addAdministratorBtn">+ Add administrator</button>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Last active</th><th></th></tr></thead>
+                <tbody id="adminAdminRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SCHOOLS (Administrator only) ================= -->
+        <section id="schools" class="view">
+          <div class="top">
+            <div>
+              <h1 class="page-title">Schools</h1>
+              <p class="sub" id="schoolsSub"></p>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" id="addSchoolBtn">+ Add school</button>
+            </div>
+          </div>
+          <div class="grid3" id="schoolStats"></div>
+          <div class="card" style="margin-top:16px">
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>School</th><th>School managers</th><th>Teachers</th><th>Classes</th><th>Students</th><th></th></tr></thead>
+                <tbody id="schoolRows"></tbody>
               </table>
             </div>
           </div>
@@ -997,23 +1094,95 @@ const initial={
 };
 initial.classes.forEach(c=> c.students.forEach(s=>{ s.weeks = buildWeeks(s.daily); delete s.daily; }));
 
-// Admins and teachers on the Administrator page. `classes` are indexes into data.classes; admins manage every class.
-initial.staff=[
-  {name:'Admin',          email:'admin@gmail.com',              phone:'',            role:'Admin',   status:'Active',  title:'Administrator',        classes:[],  lastActive:'', password:'admin123'},
-  {name:'Priya Raman',    email:'priya.raman@riverside.edu',    phone:'+1 555 0101', role:'Admin',   status:'Active',  title:'School administrator', classes:[],  lastActive:'Sep 25, 2026'},
-  {name:'Daniel Okafor',  email:'daniel.okafor@riverside.edu',  phone:'+1 555 0102', role:'Admin',   status:'Active',  title:'School IT',            classes:[],  lastActive:'Sep 24, 2026'},
-  {name:'Elena Garcia',   email:'elena.garcia@riverside.edu',   phone:'+1 555 0103', role:'Teacher', status:'Active',  title:'',                     classes:[0], lastActive:'Sep 25, 2026'},
-  {name:'Marcus Lee',     email:'marcus.lee@riverside.edu',     phone:'+1 555 0104', role:'Teacher', status:'Active',  title:'',                     classes:[1], lastActive:'Sep 23, 2026'},
-  {name:'Hannah Schmidt', email:'hannah.schmidt@riverside.edu', phone:'+1 555 0105', role:'Teacher', status:'Invited', title:'',                     classes:[],  lastActive:''},
+/*
+ * Three levels of users (Valentina's mail):
+ *  - Administrator (Scanmarker): every school and its usage. Has no school.
+ *  - Manager (school manager): every class and student in their own school.
+ *  - Teacher: only the classes they own (class.owner is their email) in their school.
+ * Each class belongs to one school (class.school). Creating schools, managers and teachers comes in a later step;
+ * for now the demo accounts below are enough to try each login.
+ */
+initial.schools=[
+  {id:'riverside', name:'Riverside Elementary', description:'Public elementary school, grades K–5. Uses Scanmarker Max for reading support in grades 2–5.'},
+  {id:'oakwood',   name:'Oakwood Middle School', description:'Middle school, grades 6–8. Uses Scanmarker Max in English and science classes.'},
+];
+initial.classes[0].school = 'riverside'; initial.classes[0].owner = 'elena.garcia@riverside.edu';
+initial.classes[1].school = 'riverside'; initial.classes[1].owner = 'marcus.lee@riverside.edu';
+initial.classes[2].school = 'oakwood';   initial.classes[2].owner = 'sara.cohen@oakwood.edu';
+
+initial.users=[
+  // The three demo logins also have a short username (admin / manager / teacher) for quick testing.
+  {name:'Scanmarker Admin', email:'admin@scanmarker.com',         username:'admin',   role:'Administrator', school:'',          status:'Active',  title:'Administrator',  lastActive:'', password:'admin@123'},
+  {name:'Priya Raman',      email:'priya.raman@riverside.edu',    username:'manager', role:'Manager',       school:'riverside', status:'Active',  title:'School manager', lastActive:'Sep 25, 2026', password:'manager@123'},
+  {name:'Daniel Okafor',    email:'daniel.okafor@riverside.edu',  role:'Manager',       school:'riverside', status:'Active',  title:'School IT',      lastActive:'Sep 24, 2026'},
+  {name:'Elena Garcia',     email:'elena.garcia@riverside.edu',   username:'teacher', role:'Teacher',       school:'riverside', status:'Active',  title:'',               lastActive:'Sep 25, 2026', password:'teacher@123'},
+  {name:'Marcus Lee',       email:'marcus.lee@riverside.edu',     role:'Teacher',       school:'riverside', status:'Active',  title:'',               lastActive:'Sep 23, 2026', password:'teacher@123'},
+  {name:'Hannah Schmidt',   email:'hannah.schmidt@riverside.edu', role:'Teacher',       school:'riverside', status:'Invited', title:'',               lastActive:''},
+  {name:'James Carter',     email:'james.carter@oakwood.edu',     role:'Manager',       school:'oakwood',   status:'Active',  title:'School manager', lastActive:'Sep 24, 2026', password:'manager@123'},
+  {name:'Sara Cohen',       email:'sara.cohen@oakwood.edu',       role:'Teacher',       school:'oakwood',   status:'Active',  title:'',               lastActive:'Sep 25, 2026', password:'teacher@123'},
 ];
 
+// A second class for Elena, so a teacher's "All my classes" report has more than one class in it.
+initial.classes.push({
+  className:'Reading Club', school:'riverside', owner:'elena.garcia@riverside.edu',
+  goals:{reading:15,dictionary:5,translation:5}, periods:{...defaultPeriods},
+  students:[
+    {name:'Maya R.',  id:'rc40301234', sn:'', weeks:buildWeeks([[16,5,5],[15,6,4],[17,5,6],[14,5,5],[12,3,4]]), overrides:{}},
+    {name:'Leo S.',   id:'rc40301301', sn:'', weeks:buildWeeks([[10,3,4],[12,4,5],[9,2,3],[11,4,5],[8,2,2]]),  overrides:{}},
+    {name:'Grace H.', id:'rc40301302', sn:'', weeks:buildWeeks([[15,5,5],[16,6,6],[15,5,5],[18,6,5],[15,5,5]]), overrides:{}},
+  ]
+});
+
+/*
+ * More demo data, so the summaries, filters and charts have enough to compare. Practice minutes are made up but
+ * fixed (the same on every load): each student lands between 80% and 150% of the class goal, per function and day,
+ * so some days meet every goal and some do not.
+ */
+const demoDaily = (seed, goals) => [0,1,2,3,4].map(d=> goals.map((g,k)=> Math.max(0, Math.round(g * (0.8 + ((seed*7 + d*3 + k*5) % 8) / 10)))));
+const demoStudents = (prefix, names, goals, start) => names.map((name,n)=>({
+  name, id: prefix + String(start + n).padStart(3,'0'), sn: n % 3 === 2 ? '' : '9133623090' + String(start + n).padStart(5,'0'),
+  weeks: buildWeeks(demoDaily(start + n, [goals.reading, goals.dictionary, goals.translation])), overrides:{} }));
+const demoClass = (className, school, owner, goals, prefix, names, start) => ({
+  className, school, owner, goals, periods:{...defaultPeriods}, students: demoStudents(prefix, names, goals, start) });
+
+// Bigger existing classes.
+initial.classes[1].students.push(...demoStudents('s30201', ['Mia W.','Lucas G.','Isabella C.'], initial.classes[1].goals, 115));
+initial.classes[2].students.push(...demoStudents('s50901', ['Hana K.','Omar S.','Chloe L.','Mateo R.'], initial.classes[2].goals, 4));
+
+// New teachers and their classes.
+initial.users.push(
+  {name:'David Kim',    email:'david.kim@riverside.edu',    role:'Teacher', school:'riverside', status:'Active', title:'', lastActive:'Sep 24, 2026', password:'teacher@123'},
+  {name:'Olivia Brown', email:'olivia.brown@oakwood.edu',   role:'Teacher', school:'oakwood',   status:'Active', title:'', lastActive:'Sep 25, 2026', password:'teacher@123'},
+);
+initial.classes.push(
+  demoClass('Class 4', 'riverside', 'marcus.lee@riverside.edu', {reading:10,dictionary:5,translation:8}, 's60101',
+    ['Ella J.','Henry P.','Aria N.','Jack T.','Layla V.','Samuel O.'], 1),
+  demoClass('Class 5', 'riverside', 'david.kim@riverside.edu', {reading:12,dictionary:6,translation:10}, 's70201',
+    ['Nora B.','Ryan F.','Zara M.','Caleb D.','Ivy Q.'], 21),
+  demoClass('Science Club', 'riverside', 'david.kim@riverside.edu',{reading:8,dictionary:4,translation:4}, 's80301',
+    ['Theo A.','Ruby E.','Finn U.'], 41),
+  demoClass('Class 6', 'oakwood', 'olivia.brown@oakwood.edu', {reading:10,dictionary:5,translation:10}, 's90401',
+    ['Amelia Y.','Ethan Z.','Sofia Q.','Leo K.','Maya T.','Adam R.'], 61),
+  demoClass('Class 7', 'oakwood', 'sara.cohen@oakwood.edu', {reading:15,dictionary:6,translation:12}, 's90501',
+    ['Emma S.','Noah L.','Ava H.','Lily C.'], 81),
+);
+const ROLE_LABEL = {Administrator:'Administrator', Manager:'School manager', Teacher:'Teacher'};
+
+// v9: schools, the three roles, the test logins and the larger demo data; anything saved before starts again from the demo data.
+const DATA_KEY = 'scanmarker_max_teacher_prototype_v10';  // v10: every class has a teacher, schools have a description
 let data;
 try{
-  const saved = JSON.parse(localStorage.getItem('scanmarker_max_teacher_prototype_v5'));
-  data = (Array.isArray(saved?.classes) && saved.classes.length && typeof saved.activeClass==='number' && typeof saved.activeWeek==='string') ? saved : structuredClone(initial);
+  const saved = JSON.parse(localStorage.getItem(DATA_KEY));
+  data = (Array.isArray(saved?.classes) && saved.classes.length && Array.isArray(saved.schools) && typeof saved.activeClass==='number' && typeof saved.activeWeek==='string') ? saved : structuredClone(initial);
 }catch{ data = structuredClone(initial); }
-if(!Array.isArray(data.staff)) data.staff = structuredClone(initial.staff);
-if(!data.staff.some(p=>p.password)) data.staff.unshift(structuredClone(initial.staff[0]));
+if(!Array.isArray(data.users) && Array.isArray(data.staff)){ data.users = data.staff; delete data.staff; }  // saved before the list was called users
+if(!Array.isArray(data.users)) data.users = structuredClone(initial.users);
+if(!data.users.some(p=>p.password)) data.users.unshift(structuredClone(initial.users[0]));
+// Saved before classes had owners: hand each class to the teacher who had it, then drop the old list from users.
+data.classes.forEach(c=>{ if(typeof c.owner!=='string') c.owner=''; });
+// Saved before schools had a description: take the demo text for the demo schools.
+data.schools.forEach(sc=>{ if(typeof sc.description!=='string') sc.description = initial.schools.find(x=>x.id===sc.id)?.description || ''; });
+data.users.forEach(p=>{ (p.classes||[]).forEach(i=>{ const c=data.classes[i]; if(c && !c.owner) c.owner=p.email; }); delete p.classes; });
 syncDays();
 
 let current='overview', studentIndex=0, selectedDay=4, reportType='student', mode='', editIndex=-1, staged=[];
@@ -1024,7 +1193,28 @@ let classesLayout='cards';
 function setClassesLayout(mode){ classesLayout = mode; renderClassList(); }
 
 const $ = id => document.getElementById(id);
-const cls = () => data.classes[data.activeClass];
+/*
+ * "All classes" on Overview, Student analytics and Goals: those pages then show every class in the class switcher
+ * (a school manager's teacher choice narrows it) as one combined, read-only class. Each student keeps their own
+ * class goals, and their name shows the class, e.g. "Maya R. (Class 1)". Other pages always use one real class.
+ */
+let viewAll = false;
+const ALL_VIEWS = ['overview','analytics','goals'];
+const showingAll = () => viewAll && ALL_VIEWS.includes(current);
+const cls = () => showingAll() ? combinedClass() : data.classes[data.activeClass];
+function combinedClass(){
+  const list = browseClasses().map(i=>data.classes[i]);
+  const same = (pick) => list.every(c=> pick(c)===pick(list[0]));
+  return {
+    className: allClassesLabel(),
+    // One number per function for the goal cards: shared by every class, else the average (shown as such).
+    goals: Object.fromEntries(keys.map(k=>[k, list.length ? Math.round(sum(list.map(c=>c.goals[k]))/list.length) : 0])),
+    periods: Object.fromEntries(keys.map(k=>[k, list.length && same(c=>c.periods[k]) ? list[0].periods[k] : 'Varies by class'])),
+    goalsDiffer: !keys.every(k=> same(c=>c.goals[k])),
+    students: list.flatMap(c=> c.students.map(s=>({...s, name: s.name + ' (' + c.className + ')', ownGoals: Object.keys(s.overrides).length > 0, overrides:{...c.goals, ...s.overrides}}))),
+  };
+}
+const allClassesLabel = () => currentUser()?.role==='Teacher' ? 'All my classes' : 'All classes';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sum = a => a.reduce((x,y)=>x+y,0);
 const daily = s => s.weeks[data.activeWeek];
@@ -1036,7 +1226,7 @@ const metDays = s => days.filter((_,d)=>metDay(s,d)).length;
 const weekTarget = s => sum(targetArray(s)) * 5;
 const weekActual = s => sum(minutes(s));
 const validID = id => /^[A-Za-z0-9_-]{3,32}$/.test(id);
-const persist = () => { try{ localStorage.setItem('scanmarker_max_teacher_prototype_v5', JSON.stringify(data)); }catch{} };
+const persist = () => { try{ localStorage.setItem(DATA_KEY, JSON.stringify(data)); }catch{} };
 
 // ---------------- toasts ----------------
 function toast(msg, isError=false){
@@ -1089,7 +1279,12 @@ function hideChartTip(){ $('chartTip').classList.remove('show'); }
 
 // ---------------- nav / sidebar ----------------
 function nav(v){
-  if(v==='administrator' && currentUser()?.role!=='Admin') v = 'overview';  // only admins open the Administrator page
+  const role = currentUser()?.role;
+  if(v==='schools' && role!=='Administrator') v = 'overview';  // only the Administrator sees every school
+  if(role==='Administrator' && !['schools','administrator','reports'].includes(v)) v = 'schools';  // and nothing with student names
+  if(v==='administrator' && role!=='Administrator' && role!=='Manager') v = 'overview';  // teachers have no User management page
+  if(v==='classes' && viewAll) classView = 'list';  // coming from "All classes": show the list, not one class
+  if(!myClasses().length && !['administrator','schools','reports'].includes(v)){ v = role==='Administrator' ? 'schools' : 'classes'; classView = 'list'; }  // nothing to show until a class exists
   current = v;
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active', x.id===v));
   document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active', x.dataset.view===v));
@@ -1097,7 +1292,11 @@ function nav(v){
   render();
   document.querySelector('.content').scrollTop = 0;
 }
-document.querySelectorAll('.nav-item[data-view]').forEach(b=> b.onclick = ()=>nav(b.dataset.view));
+// The sidebar's Classes link always opens the class list (also when a class is already open), like "← All classes".
+document.querySelectorAll('.nav-item[data-view]').forEach(b=> b.onclick = ()=>{
+  if(b.dataset.view==='classes') classView = 'list';
+  nav(b.dataset.view);
+});
 document.querySelectorAll('[data-go]').forEach(b=> b.onclick = ()=>nav(b.dataset.go));
 function openSidebar(){ $('side').classList.add('open'); $('scrim').classList.add('open'); }
 function closeSidebar(){ $('side').classList.remove('open'); $('scrim').classList.remove('open'); }
@@ -1126,17 +1325,77 @@ function closeSidebar(){ $('side').classList.remove('open'); $('scrim').classLis
 })();
 
 // ---------------- render ----------------
-function render(){ syncClassSwitchers(); syncWeekSwitchers(); renderClassList(); renderOverview(); renderClasses(); renderAnalytics(); renderGoals(); renderReports(); renderAdministrator(); }
+function render(){
+  ensureClass();
+  // A teacher who has not created a class yet only has the Classes page and the Administrator page to work with.
+  if(!myClasses().length){ syncClassSwitchers(); syncWeekSwitchers(); renderClassList(); renderReports(); renderAdministrator(); renderSchools(); return; }
+  syncClassSwitchers(); syncWeekSwitchers(); renderClassList(); renderOverview(); renderClasses(); renderAnalytics(); renderGoals(); renderReports(); renderAdministrator(); renderSchools(); }
+
+/*
+ * School manager: a Teacher switcher next to the class switcher (and on the Classes list), so they can look at the
+ * school teacher by teacher with the same pages a teacher has: Overview, Classes, Student analytics, Goals.
+ * "All teachers" shows every class in the school. viewTeacher is a user index, or 'none' for classes with no teacher.
+ */
+let viewTeacher = 'all';
+const TEACHER_SWITCHER = `<div class="dropdown" data-teacher-dropdown style="display:none">
+  <button type="button" class="dropdown-trigger" onclick="toggleTeacherDropdown(this)" aria-label="Teacher">
+    <span class="dropdown-trigger-label" data-dropdown-label></span>
+    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <div class="dropdown-menu" data-dropdown-menu></div>
+</div>`;
+document.querySelectorAll('[data-class-dropdown]').forEach(dd=> dd.insertAdjacentHTML('beforebegin', TEACHER_SWITCHER));
+document.querySelectorAll('[data-teacher-slot]').forEach(slot=> slot.outerHTML = TEACHER_SWITCHER);
+// The classes shown in switchers and on the Classes list: a school manager's teacher choice narrows their classes.
+const browseClasses = () => { const mine = myClasses();
+  if(currentUser()?.role!=='Manager' || viewTeacher==='all') return mine;
+  return mine.filter(i=> viewTeacher==='none' ? ownerIndex(data.classes[i])<0 : ownerIndex(data.classes[i])===Number(viewTeacher)); };
+function syncTeacherSwitchers(){
+  const u = currentUser(), manager = u?.role==='Manager';
+  // Teachers who have classes in the school, plus "No teacher assigned" when a class has none.
+  const owners = manager ? [...new Set(myClasses().map(i=>ownerIndex(data.classes[i])))] : [];
+  const teachers = owners.filter(o=>o>=0).sort((a,b)=> data.users[a].name.localeCompare(data.users[b].name));
+  const items = [['all','All teachers'], ...teachers.map(o=>[String(o), data.users[o].name]), ...(owners.includes(-1) ? [['none','No teacher assigned']] : [])];
+  if(!items.some(([v])=>v===viewTeacher)) viewTeacher = 'all';
+  document.querySelectorAll('[data-teacher-dropdown]').forEach(dd=>{
+    dd.style.display = manager ? '' : 'none';
+    if(!manager) return;
+    dd.querySelector('[data-dropdown-label]').textContent = items.find(([v])=>v===viewTeacher)[1];
+    dd.querySelector('[data-dropdown-menu]').innerHTML = items.map(([v,label])=>`<button type="button" class="dropdown-item${v===viewTeacher?' active':''}" onclick="chooseTeacher('${v}')">
+        <span>${esc(label)}</span>
+        <svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+      </button>`).join('');
+  });
+}
+function toggleTeacherDropdown(trigger){
+  const dd = trigger.closest('[data-teacher-dropdown]');
+  const willOpen = !dd.classList.contains('open');
+  closeAllDropdowns();
+  if(willOpen) dd.classList.add('open');
+}
+function chooseTeacher(v){
+  viewTeacher = v; closeAllDropdowns(); studentIndex = 0;
+  const list = browseClasses();
+  if(list.length && !list.includes(data.activeClass)){ data.activeClass = list[0]; studentIndex = 0; }
+  persist(); render();
+}
 
 function syncClassSwitchers(){
+  syncTeacherSwitchers();
+  const list = browseClasses();
+  if(list.length < 2) viewAll = false;  // "All" only means something with two or more classes
   document.querySelectorAll('[data-class-dropdown]').forEach(dd=>{
-    dd.querySelector('[data-dropdown-label]').textContent = cls().className;
-    dd.querySelector('[data-dropdown-menu]').innerHTML = data.classes.map((c,i)=>
-      `<button type="button" class="dropdown-item${i===data.activeClass?' active':''}" onclick="chooseClass(${i})">
-        <span>${esc(c.className)}</span>
+    const real = data.classes[data.activeClass];
+    dd.querySelector('[data-dropdown-label]').textContent = viewAll ? allClassesLabel() : real && mayView(real) ? classLabel(real) : 'No classes';
+    const allItem = list.length > 1 ? `<button type="button" class="dropdown-item${viewAll?' active':''}" onclick="chooseAllClasses()">
+        <span>${esc(allClassesLabel())}</span>
         <svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
-      </button>`
-    ).join('');
+      </button>` : '';
+    dd.querySelector('[data-dropdown-menu]').innerHTML = allItem + list.map(i=>{ const c = data.classes[i]; return `<button type="button" class="dropdown-item${!viewAll && i===data.activeClass?' active':''}" onclick="chooseClass(${i})">
+        <span>${esc(classLabel(c))}</span>
+        <svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+      </button>`;
+    }).join('');
   });
 }
 
@@ -1154,7 +1413,7 @@ function syncWeekSwitchers(){
 }
 
 function closeAllDropdowns(){
-  document.querySelectorAll('[data-class-dropdown].open, [data-week-dropdown].open, [data-select].open').forEach(x=> x.classList.remove('open'));
+  document.querySelectorAll('[data-class-dropdown].open, [data-teacher-dropdown].open, [data-week-dropdown].open, [data-select].open').forEach(x=> x.classList.remove('open'));
 }
 function toggleClassDropdown(trigger){
   const dd = trigger.closest('[data-class-dropdown]');
@@ -1163,9 +1422,14 @@ function toggleClassDropdown(trigger){
   if(willOpen) dd.classList.add('open');
 }
 function chooseClass(i){
-  data.activeClass = i; studentIndex = 0;
+  data.activeClass = i; studentIndex = 0; viewAll = false;
   closeAllDropdowns();
   persist(); render();
+}
+function chooseAllClasses(){
+  viewAll = true; studentIndex = 0;
+  closeAllDropdowns();
+  render();
 }
 function toggleWeekDropdown(trigger){
   const dd = trigger.closest('[data-week-dropdown]');
@@ -1179,7 +1443,7 @@ function chooseWeek(id){
   persist(); render();
 }
 document.addEventListener('click', e=>{
-  if(!e.target.closest('[data-class-dropdown]') && !e.target.closest('[data-week-dropdown]') && !e.target.closest('[data-select]')){
+  if(!e.target.closest('[data-class-dropdown]') && !e.target.closest('[data-teacher-dropdown]') && !e.target.closest('[data-week-dropdown]') && !e.target.closest('[data-select]')){
     closeAllDropdowns();
   }
 });
@@ -1237,32 +1501,35 @@ function renderClassList(){
   $('classListView').style.display = classView==='list' ? '' : 'none';
   $('classDetailView').style.display = classView==='detail' ? '' : 'none';
   if(classView!=='list') return;
+  $('addStudentAnyBtn').style.display = browseClasses().length ? '' : 'none';
   $('classLayoutCards').classList.toggle('active', classesLayout==='cards');
   $('classLayoutList').classList.toggle('active', classesLayout==='list');
   $('classGrid').style.display = classesLayout==='cards' ? '' : 'none';
   $('classListTable').style.display = classesLayout==='list' ? '' : 'none';
   if(classesLayout==='cards'){
-    $('classGrid').innerHTML = data.classes.map((c,i)=>{
+    $('classGrid').innerHTML = noClassNote() + browseClasses().map(i=>{ const c = data.classes[i];
       const met = sum(c.students.map(metDays));
       return `<div class="class-card" onclick="selectClass(${i})">
         <div class="class-card-top"><h3>${esc(c.className)}</h3><span class="tag">${c.students.length} students</span></div>
         <div class="fine" style="margin-top:8px">${met} / ${c.students.length*5} student-days met all goals this week</div>
+        ${currentUser()?.role==='Administrator' ? `<div class="fine">School: ${esc(schoolName(c.school))}</div>` : ''}
+        ${currentUser()?.role!=='Teacher' ? `<div class="fine">Teacher: ${esc(ownerName(c))}</div>` : ''}
       </div>`;
-    }).join('') + `<div class="add-class-card" onclick="openNewClass()"><div style="font-size:22px;line-height:1">＋</div>Create a class</div>`;
+    }).join('') + (canCreateClass() ? `<div class="add-class-card" onclick="openNewClass()"><div style="font-size:22px;line-height:1">＋</div>Create a class</div>` : '');
   } else {
-    $('classListTable').innerHTML = `
+    $('classListTable').innerHTML = noClassNote() + `
       <div class="class-list-table"><div class="table-scroll"><table>
         <thead><tr><th>Class</th><th>Students</th><th>Goals met this week</th></tr></thead>
-        <tbody>${data.classes.map((c,i)=>{
+        <tbody>${browseClasses().map(i=>{ const c = data.classes[i];
           const met = sum(c.students.map(metDays));
           return `<tr class="clickable" onclick="selectClass(${i})">
-            <td><strong>${esc(c.className)}</strong></td>
+            <td><strong>${esc(c.className)}</strong>${currentUser()?.role==='Administrator' ? ` <span class="fine">· ${esc(schoolName(c.school))}</span>` : ''}${currentUser()?.role!=='Teacher' ? ` <span class="fine">· ${esc(ownerName(c))}</span>` : ''}</td>
             <td>${c.students.length}</td>
             <td>${met} / ${c.students.length*5} student-days</td>
           </tr>`;
         }).join('')}</tbody>
       </table></div></div>
-      <button class="btn" style="margin-top:14px" onclick="openNewClass()">+ Create a class</button>`;
+      ${canCreateClass() ? '<button class="btn" style="margin-top:14px" onclick="openNewClass()">+ Create a class</button>' : ''}`;
   }
 }
 function selectClass(i){ data.activeClass=i; classView='detail'; studentIndex=0; persist(); render(); }
@@ -1308,6 +1575,7 @@ function studentSelect(id, selected){
 }
 
 function renderAnalytics(){
+  if(studentIndex >= cls().students.length) studentIndex = 0;
   studentSelect('analyticsStudent', studentIndex);
   if(!cls().students.length){
     renderSelect('analyticsDay', days.map((dy,i)=>({value:i, label:dy})), selectedDay); $('analyticsTarget').textContent='';
@@ -1342,26 +1610,169 @@ function renderAnalytics(){
 }
 
 function renderGoals(){
-  const n = cls().students.length;
-  $('goalsDayLabel').textContent = days[4] + ' · minutes used / assigned goal';
+  const C = cls(), all = showingAll(), n = C.students.length;
+  // "All classes" is a read-only view: goals are set per class, so editing needs one class picked.
+  $('addClassGoalBtn').style.display = all ? 'none' : '';
+  $('goalsDayLabel').textContent = days[4] + ' · minutes used / assigned goal' + (all ? ' · pick one class to edit goals' : '');
   $('classGoalCards').innerHTML = keys.map(k=>{
-    const met = cls().students.filter(s=> daily(s)[4][keys.indexOf(k)] >= target(s,k)).length;
+    const met = C.students.filter(s=> daily(s)[4][keys.indexOf(k)] >= target(s,k)).length;
     return `<div class="card"><div class="goalhead"><span class="icon" style="background:${colors[k]}18;color:${colors[k]}">${icons[k]}</span><strong>${labels[k]}</strong></div>
-      <div class="big">${cls().goals[k]} <span class="fine">min / day</span></div>
-      <div class="fine">${cls().periods[k]} · class target</div>
+      <div class="big">${C.goals[k]} <span class="fine">min / day</span></div>
+      <div class="fine">${C.periods[k]} · ${all ? (C.goalsDiffer ? 'average of the class targets' : 'class target in every class') : 'class target'}</div>
       <div class="track"><div class="fill" style="background:${colors[k]};width:${n?met/n*100:0}%"></div></div>
       <span class="fine">${met} / ${n} students met their individual goal today</span></div>`;
   }).join('');
-  $('goalRows').innerHTML = cls().students.map((s,i)=>
-    `<tr><td><strong>${esc(s.name)}</strong><div class="fine">${esc(s.id)}${Object.keys(s.overrides).length?' · individual goal':''}</div></td>
+  $('goalRows').innerHTML = C.students.map((s,i)=>
+    `<tr><td><strong>${esc(s.name)}</strong><div class="fine">${esc(s.id)}${(s.ownGoals ?? Object.keys(s.overrides).length)?' · individual goal':''}</div></td>
       ${keys.map((k,j)=>`<td>${daily(s)[4][j]} / ${target(s,k)} min</td>`).join('')}
       <td><span class="badge ${metDay(s,4)?'':'partial'}">${metDay(s,4)?'Met':'In progress'}</span></td>
-      <td><button class="btn-link" data-goal-student="${i}">Edit goals</button></td></tr>`
+      <td>${all ? '' : `<button class="btn-link" data-goal-student="${i}">Edit goals</button>`}</td></tr>`
   ).join('');
   document.querySelectorAll('[data-goal-student]').forEach(b=> b.onclick = ()=>openGoal(Number(b.dataset.goalStudent)));
 }
 
+// ---------------- reports: scope by school, teacher and class ----------------
+/*
+ * Filters per role:
+ *  - Administrator: School > Teacher > Class. Totals only: the deepest level is one class's totals per day,
+ *    never student names (agreed privacy rule).
+ *  - School manager: Teacher > Class, inside their own school. One class opens the student and class reports.
+ *  - Teacher: Class, over their own classes ("All my classes" or one class).
+ * "All" at a level gives a summary with one row per item of the level below: schools > teachers > classes > students.
+ * repTeacher is a user index, or 'none' for classes without a teacher.
+ */
+let repSchool='all', repTeacher='all', repClass='all', reportMode='group', lastReport=null;
+const resetReportFilters = () => { repSchool='all'; repTeacher='all'; repClass='all'; viewTeacher='all'; viewAll=false; };
+// Days on which a student met all their goals in class c (their own goal, else the class goal).
+const classMetDays = (c,s) => days.filter((_,d)=> daily(s)[d].every((n,i)=> n >= (s.overrides[keys[i]] ?? c.goals[keys[i]]))).length;
+const classTargets = (c,s) => keys.map(k=> s.overrides[k] ?? c.goals[k]);
+const reportableClasses = () => { const u = currentUser(); if(!u) return [];
+  return data.classes.map((_,i)=>i).filter(i=> u.role==='Administrator' || mayView(data.classes[i])); };
+const ownerIndex = c => data.users.findIndex(p=> p.role==='Teacher' && p.school===c.school && c.owner && sameEmail(p.email, c.owner));
+const teacherMatches = c => repTeacher==='all' || (repTeacher==='none' ? ownerIndex(c)<0 : ownerIndex(c)===Number(repTeacher));
+const inReportSchool = c => currentUser()?.role!=='Administrator' || repSchool==='all' || c.school===repSchool;
+
+// Totals for a set of classes: minutes and goals per function, goal days, and the daily series for the chart.
+function aggregate(classIdx){
+  const pairs = classIdx.flatMap(i=> data.classes[i].students.map(s=>({c:data.classes[i], s})));
+  const actual = keys.map((_,k)=> sum(pairs.map(({s})=>minutes(s)[k])));
+  const goal = keys.map((_,k)=> sum(pairs.map(({c,s})=>classTargets(c,s)[k]*5)));
+  return { classes: classIdx.length, students: pairs.length, actual, goal, total: sum(actual), goalTotal: sum(goal),
+    met: sum(pairs.map(({c,s})=>classMetDays(c,s))), possible: pairs.length*5,
+    series: days.map((_,d)=> keys.map((_,k)=> sum(pairs.map(({s})=>daily(s)[d][k])))),
+    dailyGoal: sum(pairs.map(({c,s})=>sum(classTargets(c,s)))) };
+}
+
+function syncReportFilters(){
+  const u = currentUser(); if(!u) return;
+  const admin = u.role==='Administrator', teacher = u.role==='Teacher';
+  const all = reportableClasses();
+  // School (Administrator only).
+  $('repSchoolWrap').style.display = admin ? '' : 'none';
+  if(admin){
+    if(repSchool!=='all' && !data.schools.some(s=>s.id===repSchool)) repSchool='all';
+    $('repSchool').innerHTML = `<option value="all">All schools</option>` + data.schools.map(s=>`<option value="${s.id}" ${s.id===repSchool?'selected':''}>${esc(s.name)}</option>`).join('');
+  }
+  // Teacher (Administrator and school manager): the teachers of the schools in scope, plus classes with no teacher.
+  $('repTeacherWrap').style.display = teacher ? 'none' : '';
+  if(!teacher){
+    const inScope = all.filter(i=>inReportSchool(data.classes[i]));
+    const teachers = data.users.map((p,i)=>({p,i})).filter(({p})=> p.role==='Teacher' && (admin ? (repSchool==='all' || p.school===repSchool) : p.school===u.school));
+    const unassigned = inScope.some(i=>ownerIndex(data.classes[i])<0);
+    const values = ['all', ...teachers.map(({i})=>String(i)), ...(unassigned ? ['none'] : [])];
+    if(!values.includes(repTeacher)) repTeacher='all';
+    $('repTeacher').innerHTML = `<option value="all">All teachers</option>`
+      + teachers.map(({p,i})=>`<option value="${i}" ${String(i)===repTeacher?'selected':''}>${esc(p.name)}${admin && repSchool==='all' ? ' · ' + esc(schoolName(p.school)) : ''}</option>`).join('')
+      + (unassigned ? `<option value="none" ${repTeacher==='none'?'selected':''}>No teacher assigned</option>` : '');
+  } else repTeacher='all';
+  // Class: the classes left after the school and teacher filters.
+  const classes = all.filter(i=> inReportSchool(data.classes[i]) && teacherMatches(data.classes[i]));
+  if(repClass!=='all' && !classes.includes(Number(repClass))) repClass='all';
+  $('repClass').innerHTML = `<option value="all">${teacher ? 'All my classes' : 'All classes'}</option>`
+    + classes.map(i=>`<option value="${i}" ${String(i)===repClass?'selected':''}>${esc(data.classes[i].className)}${admin && repSchool==='all' ? ' · ' + esc(schoolName(data.classes[i].school)) : ''}</option>`).join('');
+  return classes;
+}
+
 function renderReports(){
+  const u = currentUser(); if(!u) return;
+  const classes = syncReportFilters();
+  const admin = u.role==='Administrator';
+  $('reportsSub').textContent = admin
+    ? 'Usage totals by school, teacher and class. Student names stay with each school.'
+    : 'Prepare a practice summary for families, conferences, or your school.';
+  // One class picked, by a school manager or teacher: the student and class reports.
+  if(repClass!=='all' && !admin){
+    reportMode='detail';
+    if(data.activeClass!==Number(repClass)){ data.activeClass=Number(repClass); studentIndex=0; }
+    $('reportTabs').style.display='';
+    return renderClassReports();
+  }
+  reportMode='group';
+  $('reportTabs').style.display='none'; $('reportStudent').style.display='none';
+  const week = weekOptions.find(w=>w.id===data.activeWeek).label;
+  const clear = (msg) => {
+    $('reportStats').innerHTML=''; $('reportGoals').innerHTML=''; $('reportLegend').innerHTML='';
+    $('reportChart').innerHTML = `<p class="fine" style="margin:auto">${msg}</p>`;
+    $('reportTableTitle').textContent=''; $('reportHead').innerHTML=''; $('reportRows').innerHTML=''; lastReport=null;
+  };
+
+  // What the report covers and how its table is split.
+  let heading, rowsBy, groups;
+  if(repClass!=='all'){                                  // Administrator, one class: totals per day
+    const c = data.classes[Number(repClass)];
+    heading = c.className + ' · ' + schoolName(c.school); rowsBy = 'day';
+  } else if(admin && repSchool==='all' && repTeacher==='all'){
+    heading = 'All schools'; rowsBy = 'school';
+    groups = data.schools.map(s=>({label:s.name, idx:classes.filter(i=>data.classes[i].school===s.id)}));
+  } else if(repTeacher==='all' && u.role!=='Teacher'){
+    heading = admin ? schoolName(repSchool) : schoolName(u.school); rowsBy = 'teacher';
+    const owners = [...new Set(classes.map(i=>ownerIndex(data.classes[i])))];
+    groups = owners.map(o=>({label: o<0 ? 'No teacher assigned' : data.users[o].name, idx:classes.filter(i=>ownerIndex(data.classes[i])===o)}));
+  } else {
+    heading = u.role==='Teacher' ? 'All my classes' : repTeacher==='none' ? 'Classes with no teacher' : data.users[Number(repTeacher)].name;
+    rowsBy = 'class';
+    groups = classes.map(i=>({label:data.classes[i].className, idx:[i]}));
+  }
+  const scope = rowsBy==='day' ? [Number(repClass)] : classes;
+  $('reportHeading').textContent = heading;
+  $('reportSub').textContent = {school:'Summary by school', teacher:'Summary by teacher', class:'Summary by class', day:'Class totals by day'}[rowsBy] + ' · ' + week;
+  if(!scope.length) return clear('No classes match these filters.');
+  const t = aggregate(scope);
+  if(!t.students){ clear('No students in these classes yet.'); $('reportHeading').textContent = heading; return; }
+
+  $('reportStats').innerHTML = `
+    <div class="mini"><span>Total practice</span><b>${t.total} min</b><small>of ${t.goalTotal} min goal</small></div>
+    <div class="mini"><span>Minutes vs goal</span><b>${t.goalTotal ? Math.round(t.total/t.goalTotal*100) : 0}%</b><small>${t.students} students in ${t.classes} ${t.classes===1?'class':'classes'}</small></div>
+    <div class="mini"><span>Student-days all goals met</span><b>${t.met} / ${t.possible}</b><small>Selected week</small></div>`;
+  $('reportGoals').innerHTML = keys.map((k,i)=>{
+    const pct = t.goal[i] ? Math.round(Math.min(100, t.actual[i]/t.goal[i]*100)) : 0;
+    return `<div class="metric"><div class="metric-top"><span>${labels[k]}</span><strong>${t.actual[i]} / ${t.goal[i]} min<span class="pct">· ${pct}%</span></strong></div>
+      <div class="track"><div class="fill" style="width:${pct}%;background:${colors[k]}"></div></div></div>`;
+  }).join('');
+  chart($('reportChart'), t.series, t.dailyGoal);
+  $('reportLegend').innerHTML = legend();
+
+  let head, rows;
+  if(rowsBy==='day'){
+    head = ['Day','Reading','Dictionary','Translation','Total'];
+    rows = days.map((d,i)=>[d, ...t.series[i].map(v=>v+' min'), sum(t.series[i])+' min']);
+  } else {
+    const first = {school:'School', teacher:'Teacher', class:'Class'}[rowsBy];
+    head = [first, ...(rowsBy==='class' ? [] : ['Classes']), 'Students', 'Reading', 'Dictionary', 'Translation', 'Total', 'Minutes vs goal', 'Goal days met'];
+    rows = groups.map(gr=>{ const a = aggregate(gr.idx);
+      return [gr.label, ...(rowsBy==='class' ? [] : [a.classes]), a.students, ...a.actual.map(v=>v+' min'), a.total+' min',
+        (a.goalTotal ? Math.round(a.total/a.goalTotal*100) : 0)+'%', a.met+' / '+a.possible]; });
+  }
+  $('reportTableTitle').textContent = {school:'By school', teacher:'By teacher', class:'By class', day:'Daily activity'}[rowsBy];
+  $('reportHead').innerHTML = '<tr>' + head.map(h=>`<th>${esc(h)}</th>`).join('') + '</tr>';
+  $('reportRows').innerHTML = rows.length ? rows.map(r=>'<tr>' + r.map((v,i)=> i===0 ? `<td><strong>${esc(v)}</strong></td>` : `<td>${esc(v)}</td>`).join('') + '</tr>').join('')
+    : `<tr><td colspan="${head.length}" class="fine">Nothing to show</td></tr>`;
+  lastReport = {name: heading, head, rows};
+  $('reportNote').value = `${heading}: ${t.total} minutes of practice this week (${t.goalTotal ? Math.round(t.total/t.goalTotal*100) : 0}% of the goal), with all daily goals met on ${t.met} of ${t.possible} student-days.`;
+}
+
+// The student and class reports for one class (school manager or teacher).
+function renderClassReports(){
   const ss = cls().students;
   if(!ss.length && reportType==='student') reportType='class';
   if(studentIndex >= ss.length) studentIndex = 0;
@@ -1412,157 +1823,378 @@ function renderReports(){
     : `${s.name} used the pen during this week and met all three daily practice goals on ${met} of five school days. Review reading comprehension with a classroom assessment.`;
 }
 
-// ---------------- administrator ----------------
+// ---------------- team (school managers and teachers) ----------------
+/*
+ * Who can do what (agreed rules):
+ *  - Administrator: sees everyone in every school; adds, edits, deactivates and removes school managers and
+ *    teachers; manages the separate Scanmarker administrators list. Sees per-school totals only, never students.
+ *  - School manager: sees their own school's team; adds, edits and removes teachers there; edits only their own
+ *    account among managers. Adding or removing school managers is the Administrator's job.
+ *  - Teacher: no User management page; changes only their own password.
+ * Passwords are never shown to anyone, only reset.
+ */
 const initials = name => name.split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase();
-const staffClasses = p => p.role==='Admin' ? [] : p.classes.filter(i=>data.classes[i]);
+// A teacher's classes are the ones they own in their school; a school manager has every class in the school.
+const userClasses = p => p.role!=='Teacher' ? [] : data.classes.map((_,i)=>i).filter(i=> data.classes[i].school===p.school && sameEmail(data.classes[i].owner||'', p.email));
+// Who the User management page lists: the Administrator sees the managers and teachers of every school, a school manager only their own school.
+const teamIndexes = () => { const u = currentUser();
+  return data.users.map((_,i)=>i).filter(i=>{ const p = data.users[i];
+    return p.role!=='Administrator' && (u?.role==='Administrator' || (u?.role==='Manager' && p.school===u.school)); }); };
+const adminIndexes = () => data.users.map((_,i)=>i).filter(i=> data.users[i].role==='Administrator');
+const canEditUser = p => { const u = currentUser(); if(!u) return false;
+  if(u.role==='Administrator') return true;
+  return u.role==='Manager' && p.school===u.school && (p.role==='Teacher' || isCurrent(p)); };
+const canRemoveUser = p => { const u = currentUser(); if(!u || isCurrent(p)) return false;
+  if(u.role==='Administrator') return true;
+  return u.role==='Manager' && p.school===u.school && p.role==='Teacher'; };
+let adminSchool = 'all';
 
 function renderAdministrator(){
-  const staff = data.staff;
-  const admins = staff.filter(p=>p.role==='Admin').length, teachers = staff.filter(p=>p.role==='Teacher').length;
+  const u = currentUser();
+  if(!u || (u.role!=='Administrator' && u.role!=='Manager')) return;
+  const everySchool = u.role==='Administrator';
+  const inSchool = p => !everySchool || adminSchool==='all' || p.school===adminSchool;
+  const team = teamIndexes().map(i=>data.users[i]).filter(inSchool);
+  $('adminSub').textContent = everySchool ? 'School managers and teachers in every school, and the Scanmarker administrators.' : 'School managers and teachers at ' + schoolName(u.school) + '.';
+  $('addManagerBtn').style.display = everySchool ? '' : 'none';  // only the Administrator adds school managers
+  // A school manager can also add a student here (to any class in the school); students still live under Classes.
+  $('addStudentUsersBtn').style.display = !everySchool && myClasses().length ? '' : 'none';
+  $('adminSchool').style.display = everySchool ? '' : 'none';
+  if(everySchool) $('adminSchool').innerHTML = `<option value="all">All schools</option>` + data.schools.map(s=>`<option value="${s.id}" ${s.id===adminSchool?'selected':''}>${esc(s.name)}</option>`).join('');
+  const managers = team.filter(p=>p.role==='Manager').length, teachers = team.filter(p=>p.role==='Teacher').length;
   $('adminStats').innerHTML = `
-    <div class="mini"><span>Admins</span><b>${admins}</b><small>Manage every class</small></div>
-    <div class="mini"><span>Teachers</span><b>${teachers}</b><small>Assigned to classes</small></div>
-    <div class="mini"><span>Active accounts</span><b>${staff.filter(p=>p.status==='Active').length}</b><small>of ${staff.length} total</small></div>`;
+    <div class="mini"><span>School managers</span><b>${managers}</b><small>See every class in their school</small></div>
+    <div class="mini"><span>Teachers</span><b>${teachers}</b><small>See their own classes</small></div>
+    <div class="mini"><span>Active accounts</span><b>${team.filter(p=>p.status==='Active').length}</b><small>of ${team.length} total</small></div>`;
   document.querySelectorAll('[data-admin-role]').forEach(b=> b.classList.toggle('active', b.dataset.adminRole===adminRole));
+  $('adminHead').innerHTML = `<tr><th>Name</th><th>Role</th>${everySchool ? '<th>School</th>' : ''}<th>Email</th><th>Classes</th><th>Status</th><th></th></tr>`;
 
   const q = adminQuery.trim().toLowerCase();
-  const rows = staff.map((p,i)=>({p,i})).filter(({p})=> (adminRole==='all' || p.role===adminRole) && (!q || p.name.toLowerCase().includes(q) || p.email.toLowerCase().includes(q)));
+  const rows = teamIndexes().map(i=>({p:data.users[i],i})).filter(({p})=> inSchool(p) && (adminRole==='all' || p.role===adminRole) && (!q || p.name.toLowerCase().includes(q) || p.email.toLowerCase().includes(q)));
   $('adminRows').innerHTML = rows.length ? rows.map(({p,i})=>{
-    const mine = staffClasses(p);
-    const classes = p.role==='Admin' ? '<span class="fine">All classes</span>'
-      : mine.length ? mine.map(c=>`<button class="chip-link" onclick="goToClass(${c})">${esc(data.classes[c].className)}</button>`).join('')
-      : '<span class="fine">None assigned</span>';
+    const mine = userClasses(p);
+    // The Administrator sees class names only; opening a class (and its students) is for the school.
+    const classes = p.role==='Manager' ? '<span class="fine">All classes in the school</span>'
+      : !mine.length ? '<span class="fine">None assigned</span>'
+      : everySchool ? esc(mine.map(c=>data.classes[c].className).join(', '))
+      : mine.map(c=>`<button class="chip-link" onclick="goToClass(${c})">${esc(data.classes[c].className)}</button>`).join('');
     return `<tr>
-      <td><div class="person"><span class="avatar ${p.role==='Admin'?'admin':''}">${initials(p.name)}</span><strong>${esc(p.name)}</strong>${isCurrent(p)?'<span class="you">You</span>':''}</div></td>
-      <td>${p.role}</td><td>${esc(p.email)}</td><td>${classes}</td>
+      <td><div class="user-cell"><span class="avatar ${p.role==='Manager'?'admin':''}">${initials(p.name)}</span><strong>${esc(p.name)}</strong>${isCurrent(p)?'<span class="you">You</span>':''}</div></td>
+      <td>${ROLE_LABEL[p.role]}</td>${everySchool ? `<td>${esc(schoolName(p.school))}</td>` : ''}<td>${esc(p.email)}</td><td>${classes}</td>
       <td><span class="badge ${p.status==='Active'?'':'partial'}">${p.status}</span></td>
-      <td style="white-space:nowrap"><button class="btn-link" onclick="viewAdmin(${i})">View</button><button class="btn-link" onclick="openStaff(${i})">Edit</button><button class="btn-link danger" onclick="askRemoveStaff(${i})">Remove</button></td></tr>`;
-  }).join('') : '<tr><td colspan="6" class="fine">No matching people</td></tr>';
+      <td style="white-space:nowrap">${userActions(p,i)}</td></tr>`;
+  }).join('') : `<tr><td colspan="${everySchool ? 7 : 6}" class="fine">No matching users</td></tr>`;
+
+  // Scanmarker administrators: a separate list that only administrators see.
+  $('adminAdminsCard').style.display = everySchool ? '' : 'none';
+  if(everySchool) $('adminAdminRows').innerHTML = adminIndexes().map(i=>{ const p = data.users[i];
+    return `<tr>
+      <td><div class="user-cell"><span class="avatar admin">${initials(p.name)}</span><strong>${esc(p.name)}</strong>${isCurrent(p)?'<span class="you">You</span>':''}</div></td>
+      <td>${esc(p.email)}</td><td><span class="badge ${p.status==='Active'?'':'partial'}">${p.status}</span></td>
+      <td>${esc(p.lastActive || 'Never signed in')}</td>
+      <td style="white-space:nowrap">${userActions(p,i)}</td></tr>`; }).join('');
 }
+const userActions = (p,i) => `<button class="btn-link" onclick="viewAdmin(${i})">View</button>`
+  + (canEditUser(p) ? `<button class="btn-link" onclick="openUser(${i})">Edit</button>` : '')
+  + (canRemoveUser(p) ? `<button class="btn-link danger" onclick="askRemoveUser(${i})">Remove</button>` : '');
+
+// ---------------- schools (Administrator only) ----------------
+// Per-school totals only: the Administrator does not see individual students.
+function renderSchools(){
+  if(currentUser()?.role!=='Administrator') return;
+  $('schoolsSub').textContent = 'Every school using the dashboard, with its people, classes and students.';
+  const stats = data.schools.map(sc=>{
+    const people = data.users.filter(p=>p.school===sc.id);
+    const classes = data.classes.filter(c=>c.school===sc.id);
+    return { sc, managers: people.filter(p=>p.role==='Manager').length, teachers: people.filter(p=>p.role==='Teacher').length,
+      classes: classes.length, students: sum(classes.map(c=>c.students.length)) };
+  });
+  $('schoolStats').innerHTML = `
+    <div class="mini"><span>Schools</span><b>${stats.length}</b><small>Using the dashboard</small></div>
+    <div class="mini"><span>Classes</span><b>${sum(stats.map(s=>s.classes))}</b><small>All schools together</small></div>
+    <div class="mini"><span>Students</span><b>${sum(stats.map(s=>s.students))}</b><small>All schools together</small></div>`;
+  $('schoolRows').innerHTML = stats.length ? stats.map(s=>`<tr>
+      <td><strong>${esc(s.sc.name)}</strong>${s.sc.description ? `<br><span class="fine">${esc(s.sc.description)}</span>` : ''}</td><td>${s.managers}</td><td>${s.teachers}</td><td>${s.classes}</td><td>${s.students}</td>
+      <td style="white-space:nowrap"><button class="btn-link" onclick="openSchool('${s.sc.id}')">Edit</button></td></tr>`).join('')
+    : '<tr><td colspan="6" class="fine">No schools yet. Add the first school to get started.</td></tr>';
+}
+
+/*
+ * Add a school (Administrator only). A school always starts with its first school manager, so nobody has to come
+ * back to set one up: the manager can then add teachers and classes. Editing a school only renames it.
+ */
+let schoolEditId = '';
+function openSchool(id=''){
+  if(currentUser()?.role!=='Administrator') return;
+  const sc = data.schools.find(s=>s.id===id);
+  mode = sc ? 'school' : 'newschool'; schoolEditId = sc ? sc.id : '';
+  show(sc ? 'Edit school' : 'Add school', `
+    <label class="field-label" for="schoolNameInput">School name</label>
+    <input id="schoolNameInput" value="${esc(sc ? sc.name : '')}" placeholder="e.g. Hillside Primary School">
+    <label class="field-label" for="schoolDescInput">Description</label>
+    <textarea id="schoolDescInput" rows="3" style="width:100%;resize:vertical" placeholder="e.g. Public primary school, grades K–5. Uses Scanmarker Max for reading support.">${esc(sc ? (sc.description || '') : '')}</textarea>
+    ${sc ? '' : `
+    <p style="margin:18px 0 0"><strong>First school manager</strong><br><span class="fine">They sign in with this email and password, then add the school's teachers and classes.</span></p>
+    <label class="field-label" for="schoolMgrName">Full name</label><input id="schoolMgrName">
+    <label class="field-label" for="schoolMgrEmail">Email</label><input id="schoolMgrEmail" type="email" placeholder="name@school.edu">
+    <label class="field-label" for="schoolMgrPassword">Password</label><input id="schoolMgrPassword" type="password" autocomplete="new-password" placeholder="At least ${MIN_PASSWORD} characters">`}
+    <div class="feedback" id="feedback">${sc ? 'Renaming does not change who can sign in.' : 'More school managers can be added later from User management.'}</div>`,
+    sc ? 'Save changes' : 'Add school', dialogIcons.class);
+}
+function saveSchool(){
+  if(currentUser()?.role!=='Administrator') return closeModal();
+  const name = $('schoolNameInput').value.trim();
+  if(!name) return formError('Enter the school name.');
+  if(data.schools.some(s=> s.id!==schoolEditId && s.name.toLowerCase()===name.toLowerCase())) return formError('Another school already has this name.');
+  const description = $('schoolDescInput').value.trim();
+  if(!description) return formError('Enter a short description of the school.');
+  if(mode==='school'){
+    Object.assign(data.schools.find(s=>s.id===schoolEditId), {name, description});
+    persist(); closeModal(); render(); return toast('School updated.');
+  }
+  const mgrName = $('schoolMgrName').value.trim(), email = $('schoolMgrEmail').value.trim(), password = $('schoolMgrPassword').value;
+  if(!mgrName) return formError('Enter the school manager\'s full name.');
+  if(!EMAIL.test(email)) return formError('Enter a valid email address for the school manager.');
+  if(data.users.some(p=> sameEmail(p.email, email))) return formError('Another account already uses this email.');
+  if(password.length < MIN_PASSWORD) return formError('Use at least ' + MIN_PASSWORD + ' characters for the password.');
+  // A readable, unique id from the name, e.g. "hillside-primary-school".
+  const base = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'school';
+  let id = base, n = 2; while(data.schools.some(s=>s.id===id)) id = base + '-' + n++;
+  data.schools.push({id, name, description});
+  data.users.push({name:mgrName, email, role:'Manager', school:id, status:'Active', title:'School manager', lastActive:'', password});
+  persist(); closeModal(); render(); toast(name + ' added, with ' + mgrName + ' as school manager.');
+}
+$('addSchoolBtn').onclick = ()=>openSchool();
 function goToClass(i){ data.activeClass=i; classView='detail'; studentIndex=0; persist(); nav('classes'); }
 function viewAdmin(i){
-  const p = data.staff[i], mine = staffClasses(p);
+  const p = data.users[i], mine = userClasses(p);
   const row = (k,v) => `<div class="adm-row"><span class="k">${k}</span><span class="v">${v}</span></div>`;
   mode='administrator';
   show(p.name, `<div class="adm-list">
-    ${row('Role', p.role)}
+    ${row('Role', p.role==='Administrator' ? 'Scanmarker administrator' : ROLE_LABEL[p.role])}
+    ${p.role!=='Administrator' ? row('School', esc(schoolName(p.school))) : ''}
     ${p.title ? row('Position', esc(p.title)) : ''}
     ${row('Email', esc(p.email))}
     ${row('Status', p.status)}
     ${row('Last active', p.lastActive || 'Never signed in')}
-    ${row('Classes', p.role==='Admin' ? 'All classes' : mine.length ? mine.map(c=>esc(data.classes[c].className)).join(', ') : 'None assigned')}
-  </div>`, 'Close', p.role==='Admin' ? dialogIcons.class : dialogIcons.student);
+    ${p.role==='Administrator' ? '' : row('Classes', p.role==='Manager' ? 'All classes in the school' : mine.length ? mine.map(c=>esc(data.classes[c].className)).join(', ') : 'None assigned')}
+  </div>`, 'Close', p.role==='Teacher' ? dialogIcons.student : dialogIcons.class);
 }
-let staffIndex = -1;
+let userIndex = -1, userKind = 'team';
 const MIN_PASSWORD = 6;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const options = (list, current) => list.map(v=>`<option value="${v}" ${v===current?'selected':''}>${v}</option>`).join('');
+const options = (list, current, label = v=>v) => list.map(v=>`<option value="${v}" ${v===current?'selected':''}>${esc(label(v))}</option>`).join('');
 
-function openStaff(i=-1){
-  mode='staff'; staffIndex=i;
-  const p = data.staff[i] ?? {name:'',email:'',role:'Teacher',status:'Invited',title:''};
-  show(i<0 ? 'Add team member' : 'Edit team member',
-    `<p>Admins manage every class. Teachers sign in with the email and password set here.</p>
-    <label class="field-label" for="staffName">Full name</label><input id="staffName" value="${esc(p.name)}">
-    <label class="field-label" for="staffEmail">Email</label><input id="staffEmail" type="email" value="${esc(p.email)}" placeholder="name@school.edu">
-    <label class="field-label" for="staffPassword">Password</label><input id="staffPassword" type="password" autocomplete="new-password" placeholder="${i<0 ? 'At least ' + MIN_PASSWORD + ' characters' : 'Leave blank to keep the current password'}">
+/*
+ * Add / edit a person. kind 'team' is a school manager or teacher; kind 'administrator' is a Scanmarker administrator.
+ *  - Administrator adding: chooses the role (school manager or teacher) and the school.
+ *  - School manager adding: always a teacher in their own school.
+ *  - Editing: the school never changes; a school manager editing themselves cannot change their own role.
+ */
+function openUser(i=-1, kind, newRole){
+  const u = currentUser(); if(!u) return;
+  const existing = data.users[i];
+  if(existing && !canEditUser(existing)) return;
+  userKind = kind || (existing?.role==='Administrator' ? 'administrator' : 'team');
+  mode='user'; userIndex=i;
+  const isAdminKind = userKind==='administrator';
+  // A new person's role comes from the button used (Add school manager / Add teacher); a manager only adds teachers.
+  if(newRole==='Manager' && u.role!=='Administrator') newRole = 'Teacher';
+  const p = existing ?? {name:'',email:'',role: isAdminKind ? 'Administrator' : (newRole || 'Teacher'),status:'Active',title:'',school: u.role==='Manager' ? u.school : ''};
+  const roles = isAdminKind ? ['Administrator'] : !existing && newRole ? [newRole]
+    : u.role==='Administrator' ? ['Manager','Teacher'] : (isCurrent(p) ? ['Manager'] : ['Teacher']);
+  const schoolField = isAdminKind ? ''
+    : u.role==='Administrator' && i<0
+      ? `<label class="field-label" for="userSchool">School</label><select id="userSchool"><option value="">Choose a school</option>${data.schools.map(s=>`<option value="${s.id}" ${s.id===(adminSchool!=='all'?adminSchool:'')?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`
+      : `<label class="field-label">School</label><input value="${esc(schoolName(p.school))}" disabled>`;
+  const what = isAdminKind ? 'administrator' : ROLE_LABEL[p.role].toLowerCase();
+  show(i<0 ? 'Add ' + what : 'Edit ' + (isAdminKind ? 'administrator' : ROLE_LABEL[p.role].toLowerCase()),
+    `<p>${isAdminKind ? 'Scanmarker administrators see every school\'s team and usage totals, and sign in without a school.'
+      : 'School managers see every class in their school; teachers see their own classes. They sign in with their email and password.'}</p>
+    ${schoolField}
+    <label class="field-label" for="userName">Full name</label><input id="userName" value="${esc(p.name)}">
+    <label class="field-label" for="userEmail">Email</label><input id="userEmail" type="email" value="${esc(p.email)}" placeholder="${isAdminKind ? 'name@scanmarker.com' : 'name@school.edu'}">
+    <label class="field-label" for="userPassword">${i<0 ? 'Password' : 'Reset password'}</label><input id="userPassword" type="password" autocomplete="new-password" placeholder="${i<0 ? 'At least ' + MIN_PASSWORD + ' characters' : 'Leave blank to keep the current password'}">
     <div class="field-row">
-      <div><label class="field-label" for="staffRole">Role</label><select id="staffRole">${options(['Admin','Teacher'], p.role)}</select></div>
-      <div><label class="field-label" for="staffStatus">Status</label><select id="staffStatus">${options(['Active','Invited','Inactive'], p.status)}</select></div>
+      <div ${roles.length<2 ? 'style="display:none"' : ''}><label class="field-label" for="userRole">Role</label><select id="userRole" ${roles.length<2?'disabled':''}>${options(roles, roles.includes(p.role) ? p.role : roles[0], r=> r==='Administrator' ? 'Scanmarker administrator' : ROLE_LABEL[r])}</select></div>
+      <div><span class="field-label">Status</span>
+        <label class="switch-row" for="userActive"><input type="checkbox" role="switch" class="switch" id="userActive" ${p.status==='Active'?'checked':''} ${isCurrent(p)?'disabled':''}>
+        <span class="switch-text" id="userActiveText"></span></label></div>
     </div>
-    <div id="staffTitleWrap"><label class="field-label" for="staffTitle">Position (optional)</label><input id="staffTitle" value="${esc(p.title)}" placeholder="e.g. School IT"></div>
-    <div class="feedback" id="feedback">Each email can belong to one person.</div>`,
-    i<0 ? 'Add member' : 'Save changes', dialogIcons.student);
-  const sync = () => {
-    const admin = $('staffRole').value==='Admin';
-    $('staffTitleWrap').style.display = admin ? '' : 'none';
-  };
-  $('staffRole').onchange = sync; sync();
+    <div class="feedback" id="feedback">Passwords are never shown, only reset. Each email can belong to one person.</div>`,
+    i<0 ? 'Add' : 'Save changes', p.role==='Teacher' ? dialogIcons.student : dialogIcons.class);
+  // On = Active (can sign in). Off = Inactive, or still Invited for someone who has not signed in yet.
+  const offStatus = p.status==='Invited' ? 'Invited' : 'Inactive';
+  const syncStatus = () => { $('userActiveText').textContent = $('userActive').checked ? 'Active' : offStatus + ' (cannot sign in)'; };
+  $('userActive').onchange = syncStatus; syncStatus();
 }
-function saveStaff(){
-  const name=$('staffName').value.trim(), email=$('staffEmail').value.trim(), password=$('staffPassword').value;
-  const role=$('staffRole').value, status=$('staffStatus').value;
-  const title = role==='Admin' ? $('staffTitle').value.trim() : '';
-  if(!name) return formError('Enter the name of the person.');
+function saveUser(){
+  const u = currentUser(); if(!u) return closeModal();
+  const existing = data.users[userIndex];
+  const name=$('userName').value.trim(), email=$('userEmail').value.trim(), password=$('userPassword').value;
+  const role=$('userRole').value;
+  const status = (existing && isCurrent(existing)) || $('userActive').checked ? 'Active' : existing?.status==='Invited' ? 'Invited' : 'Inactive';
+  const title = existing?.title || '';  // the form no longer asks for a position; keep any saved one
+  const school = role==='Administrator' ? '' : existing ? existing.school : ($('userSchool') ? $('userSchool').value : u.school);
+  // The rules again here, so a changed page cannot get round them.
+  const allowedRole = role==='Administrator' ? u.role==='Administrator'
+    : u.role==='Administrator' || (u.role==='Manager' && school===u.school && (role==='Teacher' || (existing && isCurrent(existing))));
+  if(!allowedRole || (existing && !canEditUser(existing))) return formError('You cannot make this change.');
+  if(role!=='Administrator' && !school) return formError('Choose the school first.');
+  if(!name) return formError('Enter the full name.');
   if(!EMAIL.test(email)) return formError('Enter a valid email address.');
-  if(data.staff.some((p,i)=> i!==staffIndex && p.email.toLowerCase()===email.toLowerCase())) return formError('Another person already uses this email.');
-  if(staffIndex<0 && !password) return formError('Set a password so this person can sign in.');
+  if(data.users.some((p,i)=> i!==userIndex && p.email.toLowerCase()===email.toLowerCase())) return formError('Another account already uses this email.');
+  if(userIndex<0 && !password) return formError('Set a password so they can sign in.');
   if(password && password.length < MIN_PASSWORD) return formError('Use at least ' + MIN_PASSWORD + ' characters for the password.');
-  const others = data.staff.filter((_,i)=> i!==staffIndex);
-  // The dashboard must always have an active admin to manage it, whatever this change does to this person.
-  const activeAdminLeft = others.some(p=>p.role==='Admin' && p.status==='Active') || (role==='Admin' && status==='Active');
-  if(!activeAdminLeft) return formError(role==='Admin' ? 'At least one admin must stay active.' : 'Keep at least one admin. Make someone else an admin first.');
-  if(staffIndex<0){ data.staff.push({name,email,role,status,title,classes:[],lastActive:'',password}); toast('Team member added.'); }
+  if(role==='Administrator'){
+    // There must always be an active Scanmarker administrator.
+    const left = data.users.some((p,i)=> i!==userIndex && p.role==='Administrator' && p.status==='Active') || status==='Active';
+    if(!left) return formError('At least one administrator must stay active.');
+  } else {
+    // Every school must keep an active school manager, whatever this change does to this person.
+    const others = data.users.filter((p,i)=> i!==userIndex && p.school===school);
+    const left = others.some(p=>p.role==='Manager' && p.status==='Active') || (role==='Manager' && status==='Active');
+    if(!left) return formError(role==='Manager' ? 'At least one school manager must stay active.' : 'Keep at least one school manager in this school. Make someone else a school manager first.');
+  }
+  if(userIndex<0){ data.users.push({name,email,role,school,status,title,lastActive:'',password}); toast(ROLE_LABEL[role] + ' added.'); }
   else {
-    const wasMe = isCurrent(data.staff[staffIndex]);
-    Object.assign(data.staff[staffIndex], {name,email,role,status,title});
-    if(password) data.staff[staffIndex].password = password;  // blank keeps the current one
-    if(wasMe){ sessionEmail = email.toLowerCase(); saveSession(); }  // editing your own email keeps you signed in
-    toast('Team member updated.');
+    const wasMe = isCurrent(existing), oldEmail = existing.email;
+    if(!sameEmail(oldEmail, email)) data.classes.forEach(c=>{ if(c.school===school && sameEmail(c.owner||'', oldEmail)) c.owner = email; });  // their classes follow the new email
+    Object.assign(existing, {name,email,role,status,title});
+    if(password) existing.password = password;  // blank keeps the current one
+    if(wasMe){ session = {email:email.toLowerCase(), role, school}; saveSession(); }  // editing your own account keeps you signed in
+    toast(password ? 'Saved, with a new password.' : 'Changes saved.');
   }
   persist(); closeModal(); applyAuth();
 }
-function askRemoveStaff(i){
-  const p = data.staff[i], self = isCurrent(p);
-  const last = p.role==='Admin' && !data.staff.some((q,j)=> j!==i && q.role==='Admin' && q.status==='Active');
-  const block = self ? 'You cannot remove your own account.' : last ? 'You cannot remove the last active admin. Make someone else an admin first.' : '';
-  const mine = staffClasses(p);
-  mode='staffdelete'; staffIndex=i;
-  show('Remove ' + p.name, `<p>Remove <strong>${esc(p.name)}</strong> from this school dashboard? They lose access straight away${mine.length ? ' and are unassigned from ' + mine.map(c=>esc(data.classes[c].className)).join(', ') : ''}. This cannot be undone.</p>
-    <div class="feedback ${block?'error':''}" id="feedback">${block || 'Their classes and students stay as they are.'}</div>`,
-    'Remove person', dialogIcons.student);
+function askRemoveUser(i){
+  const p = data.users[i];
+  if(!canRemoveUser(p)) return;
+  const lastManager = p.role==='Manager' && !data.users.some((q,j)=> j!==i && q.school===p.school && q.role==='Manager' && q.status==='Active');
+  const lastAdmin = p.role==='Administrator' && !data.users.some((q,j)=> j!==i && q.role==='Administrator' && q.status==='Active');
+  const block = lastManager ? 'You cannot remove the last active school manager of a school. Make someone else a school manager first.'
+    : lastAdmin ? 'You cannot remove the last active administrator.' : '';
+  const mine = userClasses(p);
+  mode='userdelete'; userIndex=i;
+  show('Remove ' + p.name, `<p>Remove <strong>${esc(p.name)}</strong>${p.school ? ' from ' + esc(schoolName(p.school)) : ''}? They lose access straight away${mine.length ? ' and are unassigned from ' + mine.map(c=>esc(data.classes[c].className)).join(', ') : ''}. This cannot be undone.</p>
+    <div class="feedback ${block?'error':''}" id="feedback">${block || (p.role==='Teacher' ? 'Their classes and students stay as they are.' : 'Nothing else changes.')}</div>`,
+    'Remove', p.role==='Teacher' ? dialogIcons.student : dialogIcons.class);
   $('modalSave').classList.add('danger');
   $('modalSave').disabled = !!block;
 }
-function removeStaff(){
-  const p = data.staff[staffIndex];
-  data.staff.splice(staffIndex,1);
+function removeUser(){
+  const p = data.users[userIndex];
+  if(!p || !canRemoveUser(p)) return closeModal();
+  data.users.splice(userIndex,1);
+  data.classes.forEach(c=>{ if(p.school && c.school===p.school && sameEmail(c.owner||'', p.email)) c.owner = ''; });  // their classes stay, with no teacher
   persist(); closeModal(); render(); toast(p.name + ' removed.');
 }
-$('addStaffBtn').onclick = ()=>openStaff();
+
+// Everyone changes their own password here (a teacher's only account setting).
+function openOwnPassword(){
+  if(!currentUser()) return;
+  mode='ownpassword';
+  show('Change password', `<p>Choose a new password for your account.</p>
+    <label class="field-label" for="ownCurrent">Current password</label><input id="ownCurrent" type="password" autocomplete="current-password">
+    <label class="field-label" for="ownNew">New password</label><input id="ownNew" type="password" autocomplete="new-password" placeholder="At least ${MIN_PASSWORD} characters">
+    <label class="field-label" for="ownConfirm">Repeat new password</label><input id="ownConfirm" type="password" autocomplete="new-password">
+    <div class="feedback" id="feedback">Forgot your current password? ${currentUser().role==='Teacher' ? 'Ask your school manager' : 'Ask a Scanmarker administrator'} to reset it.</div>`,
+    'Change password', dialogIcons.class);
+}
+function saveOwnPassword(){
+  const u = currentUser(); if(!u) return closeModal();
+  const current=$('ownCurrent').value, next=$('ownNew').value, again=$('ownConfirm').value;
+  if(current !== u.password) return formError('Your current password is not right.');
+  if(next.length < MIN_PASSWORD) return formError('Use at least ' + MIN_PASSWORD + ' characters for the new password.');
+  if(next !== again) return formError('The two new passwords are not the same.');
+  u.password = next; persist(); closeModal(); toast('Password changed.');
+}
+
+$('addUserBtn').onclick = ()=>openUser(-1, 'team', 'Teacher');
+$('addManagerBtn').onclick = ()=>openUser(-1, 'team', 'Manager');
+$('addAdministratorBtn').onclick = ()=>openUser(-1, 'administrator');
+$('adminSchool').onchange = e=>{ adminSchool=e.target.value; renderAdministrator(); };
 document.querySelectorAll('[data-admin-role]').forEach(b=> b.onclick = ()=>{ adminRole=b.dataset.adminRole; renderAdministrator(); });
 $('adminSearch').oninput = e=>{ adminQuery=e.target.value; renderAdministrator(); };
 
 // ---------------- sign in ----------------
-// A stand-in until real accounts exist: the demo admin (admin@gmail.com / admin123) is the one account that can sign in.
-// The password is kept in the browser only; a real sign-in checks it on the server.
-const SESSION_KEY = 'scanmarker_max_teacher_prototype_session';
-let sessionEmail = '';
-try{ sessionEmail = (localStorage.getItem(SESSION_KEY) || '').toLowerCase(); }catch{}
+// Three kinds of account (Valentina's mail) share one sign-in form; see signIn().
+// Stand-in until real accounts exist: the demo accounts are in initial.users, and passwords are kept in the
+// browser only. A real sign-in checks them on the server.
+const SESSION_KEY = 'scanmarker_max_teacher_prototype_session_v2';
+let session = null;  // {email, role, school}
+try{ const s = JSON.parse(localStorage.getItem(SESSION_KEY)); if(s && typeof s.email==='string') session = s; }catch{}
 let loginNotice = '';
-const saveSession = () => { try{ sessionEmail ? localStorage.setItem(SESSION_KEY, sessionEmail) : localStorage.removeItem(SESSION_KEY); }catch{} };
+const saveSession = () => { try{ session ? localStorage.setItem(SESSION_KEY, JSON.stringify(session)) : localStorage.removeItem(SESSION_KEY); }catch{} };
 const sameEmail = (a,b) => a.trim().toLowerCase() === b.trim().toLowerCase();
-const currentUser = () => data.staff.find(p=> sessionEmail && sameEmail(p.email, sessionEmail) && p.status==='Active') || null;
+const schoolName = id => data.schools.find(s=>s.id===id)?.name || (id ? 'Unknown school' : 'All schools');
+const schoolByName = name => data.schools.find(s=> s.name.toLowerCase()===name.trim().toLowerCase()) || null;
+const currentUser = () => !session ? null : data.users.find(p=> sameEmail(p.email, session.email) && p.role===session.role && (p.school||'')===(session.school||'') && p.status==='Active') || null;
 const isCurrent = p => { const u = currentUser(); return !!u && u === p; };
+// A school manager sees every class in their school; a teacher the classes they own there. The Administrator sees
+// per-school totals only (Schools page), not classes or students, so student data stays with the school.
+const mayView = c => { const u = currentUser(); if(!u) return false;
+  if(u.role==='Administrator') return false;
+  if(c.school!==u.school) return false;
+  return u.role==='Manager' || sameEmail(c.owner||'', u.email); };
+const canCreateClass = () => { const r = currentUser()?.role; return r==='Manager' || r==='Teacher'; };  // per the mail; the Administrator adds schools, not classes
+const myClasses = () => data.classes.map((_,i)=>i).filter(i=>mayView(data.classes[i]));
+const ownerName = c => data.users.find(p=> c.owner && p.school===c.school && sameEmail(p.email, c.owner))?.name || 'Not assigned';
+// A school manager looking at all teachers sees whose class it is in the class switcher.
+const classLabel = c => currentUser()?.role==='Manager' && viewTeacher==='all' ? c.className + ' · ' + ownerName(c) : c.className;
+function ensureClass(){
+  // Keep the open class inside what this user may see, and inside a school manager's teacher choice.
+  const shown = browseClasses().length ? browseClasses() : myClasses();
+  if(shown.length && !shown.includes(data.activeClass)){ data.activeClass = shown[0]; studentIndex = 0; classView = 'list'; }
+}
+const noClassNote = () => myClasses().length ? '' : '<div class="empty-class"><h3>No classes yet</h3><p>Create your first class, then add students to it.</p></div>';
+// Where each role lands after signing in.
+const homeView = () => currentUser()?.role==='Administrator' ? 'schools' : 'overview';
 
+// One sign-in form: email + password. No school to choose: every email belongs to one account, and the account
+// decides the role and the school.
 function signIn(email, password){
-  if(!EMAIL.test(email.trim())) return 'Enter the email address you use at school.';
+  // The email, or (prototype only) a test account's short username such as "admin".
+  const id = email.trim();
+  if(!id || (id.includes('@') && !EMAIL.test(id))) return 'Enter the email address you use at school.';
   if(!password) return 'Enter your password.';
-  const person = data.staff.find(p=> sameEmail(p.email, email) && p.password && p.password === password);
+  const user = data.users.find(p=> (sameEmail(p.email, id) || (p.username && sameEmail(p.username, id))) && p.password && p.password === password);
   // One message for a wrong email, a wrong password and an account that is not active, so the form reveals nothing.
-  if(!person || person.status!=='Active') return 'We could not sign you in with these details.';
-  sessionEmail = person.email.toLowerCase(); saveSession();
-  person.lastActive = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+  if(!user || user.status!=='Active') return 'We could not sign you in with these details.';
+  resetReportFilters();  // the next user starts with their own full scope
+  session = {email:user.email.toLowerCase(), role:user.role, school:user.school||''}; saveSession();
+  user.lastActive = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
   persist();
   return '';
 }
 function signOut(){
-  sessionEmail = ''; saveSession();
+  session = null; saveSession();
   loginNotice = 'You have been signed out.';
   applyAuth();
 }
-// Shows the app or the login screen, and what this person is allowed to see.
+// Shows the app or the login screen, and what this user is allowed to see.
 function applyAuth(){
   const u = currentUser();
   document.body.classList.toggle('signed-out', !u);
-  $('navAdmin').style.display = u && u.role==='Admin' ? '' : 'none';
+  $('navAdmin').style.display = u && (u.role==='Administrator' || u.role==='Manager') ? '' : 'none';
+  $('navSchools').style.display = u && u.role==='Administrator' ? '' : 'none';
+  // The class pages hold student names, so the Administrator does not get them (Reports shows them totals only).
+  ['overview','classes','analytics','goals'].forEach(v=>{
+    const item = document.querySelector(`.nav-item[data-view="${v}"]`);
+    if(item) item.style.display = u && u.role==='Administrator' ? 'none' : '';
+  });
   $('account').hidden = !u;
   if(u){
-    $('accAvatar').textContent = initials(u.name); $('accName').textContent = u.name; $('accRole').textContent = u.role;
+    $('accAvatar').textContent = initials(u.name); $('accName').textContent = u.name;
+    $('accRole').textContent = u.role==='Administrator' ? ROLE_LABEL[u.role] : ROLE_LABEL[u.role] + ' · ' + schoolName(u.school);
     $('accountRow').title = u.name;
-    if(current==='administrator' && u.role!=='Admin') nav('overview'); else render();
+    const blocked = (current==='schools' && u.role!=='Administrator') || (current==='administrator' && u.role==='Teacher');
+    if(blocked) nav(homeView());
+    else if(!myClasses().length && !['classes','administrator','schools','reports'].includes(current)) nav(u.role==='Administrator' ? 'schools' : 'classes');
+    else render();
   } else {
     $('loginPassword').value = ''; setLoginMessage('', loginNotice); loginNotice = '';
+    renderTestAccounts();
     closeModal(); closeSidebar();
   }
 }
@@ -1571,6 +2203,32 @@ function setLoginMessage(error, notice){
   $('loginNotice').hidden = !notice; $('loginNotice').textContent = notice;
   [$('loginEmail'), $('loginPassword')].forEach(i=> error ? i.setAttribute('aria-invalid','true') : i.removeAttribute('aria-invalid'));
 }
+$('loginForgotNote').textContent = 'Teachers: ask your school manager. School managers: ask the Scanmarker administrator.';
+
+// Prototype only: the test accounts panel. Lists every active account that has a password (so new accounts and
+// changed passwords show up too), grouped by role. Clicking one fills the form.
+function renderTestAccounts(){
+  // One demo account per role (the ones with a short login: admin / manager / teacher). Every other demo person
+  // and all the demo data stay in place, and those people can still sign in with their email and password.
+  const usable = data.users.map((p,i)=>({p,i})).filter(({p})=> p.username && p.password && p.status==='Active');
+  $('loginTestingList').innerHTML = ['Administrator','Manager','Teacher'].map(role=>{
+    const group = usable.filter(({p})=>p.role===role).slice(0,1);
+    if(!group.length) return '';
+    return `<div class="login-testing-group">${role==='Administrator' ? 'Administrator' : ROLE_LABEL[role]}</div>` + group.map(({p,i})=>`
+      <button type="button" class="login-account" data-test-account="${i}">
+        <strong>${esc(p.name)}</strong>
+        <small>${p.school ? esc(schoolName(p.school)) : 'All schools'}</small>
+        <small>Login <code>${esc(p.username || p.email)}</code> · Password <code>${esc(p.password)}</code></small>
+      </button>`).join('');
+  }).join('');
+  document.querySelectorAll('[data-test-account]').forEach(b=> b.onclick = () => {
+    const p = data.users[Number(b.dataset.testAccount)];
+    $('loginEmail').value = p.username || p.email; $('loginPassword').value = p.password;
+    setLoginMessage('', '');
+    $('loginForm').querySelector('.login-btn').focus();
+  });
+}
+
 $('loginForm').onsubmit = e => {
   e.preventDefault();
   const error = signIn($('loginEmail').value, $('loginPassword').value);
@@ -1581,7 +2239,7 @@ $('loginForm').onsubmit = e => {
   }
   setLoginMessage('', '');
   $('loginEmail').value = ''; $('loginPassword').value = '';
-  nav('overview'); applyAuth();
+  nav(homeView()); applyAuth();
 };
 $('loginReveal').onclick = () => {
   const shown = $('loginPassword').type === 'text';
@@ -1618,28 +2276,60 @@ function closeModal(){ modal.classList.remove('open'); $('modalSave').classList.
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && modal.classList.contains('open')) closeModal(); });
 function formError(msg){ const e=$('feedback'); if(e){ e.className='feedback error'; e.textContent=msg; } }
 
+/*
+ * A school manager's class always has a teacher: the manager picks one of the school's active teachers when creating
+ * or editing the class. A teacher's own class is theirs, so they get no teacher field.
+ */
+const schoolTeachers = school => data.users.filter(p=> p.role==='Teacher' && p.school===school && p.status==='Active');
+function teacherField(school, owner){
+  if(currentUser()?.role!=='Manager') return '';
+  const list = schoolTeachers(school);
+  return `<label class="field-label" for="classTeacher">Teacher</label>
+    <select id="classTeacher"><option value="">Choose a teacher</option>${list.map(t=>`<option value="${esc(t.email)}" ${sameEmail(t.email, owner||'')?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+    ${list.length ? '' : '<p class="fine" style="margin:6px 0 0">No active teachers yet. Add one from User management first.</p>'}`;
+}
+// The teacher chosen in the form, checked again on save. Returns null after showing the error.
+function chosenTeacher(school){
+  const u = currentUser();
+  if(u.role==='Teacher') return u.email;
+  const email = $('classTeacher')?.value || '';
+  if(!email){ formError('Choose the teacher for this class.'); return null; }
+  if(!schoolTeachers(school).some(t=> sameEmail(t.email, email))){ formError('Choose an active teacher from this school.'); return null; }
+  return email;
+}
 function openClass(){
   mode='class';
   show('Edit class', `<label class="field-label">Class name</label><input id="className" value="${esc(cls().className)}">
+    ${teacherField(cls().school, cls().owner)}
     <div class="feedback" id="feedback">Give the class a short name, for example Class 1.</div>`, 'Save class', dialogIcons.class);
 }
 function openNewClass(){
   mode='newclass';
+  const u = currentUser();
   show('Create a class', `<p>Start a new class with its own roster and practice goals.</p>
     <label class="field-label">Class name</label><input id="className" placeholder="e.g. Class 1">
+    ${teacherField(u?.school, '')}
     <div class="feedback" id="feedback">Daily goals default to 10 / 5 / 10 minutes and can be changed from the Goals page.</div>`, 'Create class', dialogIcons.class);
 }
-function openStudent(i=-1){
+// pickClass: opened from the Classes list, so the form asks which class (school managers see every class in the
+// school, with its teacher; teachers see their own classes).
+function openStudent(i=-1, pickClass=false){
   mode='student'; editIndex=i;
-  const s = cls().students[i] ?? {name:'',id:'',sn:''};
+  const s = cls().students[i] ?? {name:'', id:''};
+  // 'all' (from User management) lists every class the user may manage, ignoring the teacher filter on Classes.
+  const choices = pickClass==='all' ? myClasses() : pickClass ? browseClasses() : [];
+  const label = c => pickClass==='all' && currentUser()?.role==='Manager' ? c.className + ' · ' + ownerName(c) : classLabel(c);
+  const classField = pickClass ? `<label class="field-label" for="studentClass">Class</label>
+    <select id="studentClass">${choices.map(ci=>`<option value="${ci}" ${ci===data.activeClass?'selected':''}>${esc(label(data.classes[ci]))}</option>`).join('')}</select>` : '';
   show(i<0?'Add student':'Edit student',
-    `<p>Use the school-issued student ID, for example s40301234.</p>
-     <label class="field-label">Student name</label><input id="studentName" value="${esc(s.name)}">
-     <label class="field-label">School ID</label><input id="schoolId" value="${esc(s.id)}">
-     <label class="field-label">Device serial number (optional)</label><input id="deviceSn" value="${esc(s.sn)}" placeholder="Enter SN or scan QR in connected app">
-     <div class="feedback" id="feedback">Each school ID must be unique in this class.</div>`,
+    `${classField}
+     <label class="field-label" for="studentName">Student name</label><input id="studentName" value="${esc(s.name)}">
+     <label class="field-label" for="studentId">Student ID</label><input id="studentId" value="${esc(s.id)}" placeholder="e.g. s40301234">
+     <div class="feedback" id="feedback">Every student has their own Student ID: no two students can share one, in any class or school.</div>`,
     i<0?'Add student':'Save changes', dialogIcons.student);
 }
+// Student IDs are unique across every class and school. `skip` is the student being edited.
+const studentIdTaken = (id, skip) => data.classes.some(c=> c.students.some(s=> s!==skip && s.id.toLowerCase()===id.toLowerCase()));
 function dropdownHtml(id){
   return `<div class="dropdown" id="${id}" data-select="${id}">
      <button type="button" class="dropdown-trigger" onclick="toggleSelectDropdown(this)">
@@ -1703,6 +2393,10 @@ function csvParse(text){
   return list;
 }
 
+// A roster row updates a student already in this class, adds a new one, or is skipped when its Student ID
+// belongs to a student in another class (Student IDs are unique everywhere).
+const inThisClass = s => cls().students.find(x=>x.id.toLowerCase()===s.id.toLowerCase());
+const csvAction = s => inThisClass(s) ? 'Update' : studentIdTaken(s.id, null) ? 'Skip: ID used in another class' : 'Add';
 function openUpload(){
   mode='upload'; staged=[];
   show('Upload class roster',
@@ -1722,8 +2416,8 @@ function openUpload(){
       $('csvFileLabel').textContent = e.target.files[0].name;
       $('feedback').className='feedback';
       $('feedback').textContent = staged.length + ' valid row(s). Review the actions below.';
-      $('preview').innerHTML = '<table><thead><tr><th>Student</th><th>School ID</th><th>Action</th></tr></thead><tbody>' +
-        staged.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.id)}</td><td>${cls().students.some(x=>x.id.toLowerCase()===s.id.toLowerCase())?'Update':'Add'}</td></tr>`).join('') +
+      $('preview').innerHTML = '<table><thead><tr><th>Student</th><th>Student ID</th><th>Action</th></tr></thead><tbody>' +
+        staged.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.id)}</td><td>${csvAction(s)}</td></tr>`).join('') +
         '</tbody></table>';
       $('modalSave').disabled = false;
     }catch(err){
@@ -1735,7 +2429,7 @@ function openLMS(){
   mode='lms';
   show('School LMS integration · IT setup',
     `<p>Proposed integration; no LMS is connected to this prototype.</p>
-     <div class="feedback"><strong>Field mapping</strong><br>LMS student ID → Scanmarker School ID<br>LMS student name → Student name<br>LMS class or section → Class name</div>
+     <div class="feedback"><strong>Field mapping</strong><br>LMS student ID → Scanmarker Student ID<br>LMS student name → Student name<br>LMS class or section → Class name</div>
      <p>School IT would authorize roster access, choose the class, review ID matches, and enable synchronization. Manual entry and CSV upload remain available.</p>`, 'Close', dialogIcons.lms);
 }
 
@@ -1744,47 +2438,71 @@ $('modalClose').onclick = closeModal;
 modal.onclick = e=>{ if(e.target===modal) closeModal(); };
 $('editClassBtn').onclick = openClass;
 $('addStudentBtn').onclick = ()=>openStudent();
+$('addStudentAnyBtn').onclick = ()=>openStudent(-1, true);
+$('addStudentUsersBtn').onclick = ()=>openStudent(-1, 'all');
 $('uploadBtn').onclick = openUpload;
 $('lmsBtn').onclick = openLMS;
 $('addClassGoalBtn').onclick = ()=>openGoal();
 $('rosterSearch').oninput = renderClasses;
 bindSelect('analyticsStudent', value=>{ studentIndex=Number(value); renderAnalytics(); });
 bindSelect('reportStudent', value=>{ studentIndex=Number(value); renderReports(); });
+// Changing a level resets the levels below it.
+$('repSchool').onchange = e=>{ repSchool=e.target.value; repTeacher='all'; repClass='all'; renderReports(); };
+$('repTeacher').onchange = e=>{ repTeacher=e.target.value; repClass='all'; renderReports(); };
+$('repClass').onchange = e=>{ repClass=e.target.value; renderReports(); };
 bindSelect('analyticsDay', value=>{ selectedDay=Number(value); renderAnalytics(); });
 document.querySelectorAll('[data-report]').forEach(b=> b.onclick = ()=>{ reportType=b.dataset.report; renderReports(); });
 $('printReportBtn').onclick = ()=> window.print();
 
 $('modalSave').onclick = ()=>{
   if(mode==='lms' || mode==='administrator'){ closeModal(); return; }
-  if(mode==='staff') return saveStaff();
-  if(mode==='staffdelete') return removeStaff();
+  if(mode==='user') return saveUser();
+  if(mode==='userdelete') return removeUser();
+  if(mode==='ownpassword') return saveOwnPassword();
+  if(mode==='school' || mode==='newschool') return saveSchool();
   if(mode==='class'){
     const name=$('className').value.trim();
     if(!name) return formError('Enter a class name.');
-    if(data.classes.some((c,i)=> i!==data.activeClass && c.className.toLowerCase()===name.toLowerCase())) return formError('Another class already uses this name.');
+    if(data.classes.some((c,i)=> i!==data.activeClass && c.school===cls().school && c.className.toLowerCase()===name.toLowerCase())) return formError('Another class in this school already uses this name.');
+    if(currentUser()?.role==='Manager'){ const owner = chosenTeacher(cls().school); if(!owner) return; cls().owner = owner; }
     cls().className=name;
     persist(); closeModal(); render(); toast('Class details saved.');
   } else if(mode==='newclass'){
     const name=$('className').value.trim();
     if(!name) return formError('Enter a class name.');
-    if(data.classes.some(c=> c.className.toLowerCase()===name.toLowerCase())) return formError('A class with this name already exists.');
-    data.classes.push({ className:name, goals:{...defaultGoals}, periods:{...defaultPeriods}, students:[] });
+    // The class belongs to the signed-in user's school. A teacher owns the class they create; a school manager
+    // must pick the class's teacher.
+    const u = currentUser();
+    if(!u || !canCreateClass()) return closeModal();
+    if(data.classes.some(c=> c.school===u.school && c.className.toLowerCase()===name.toLowerCase())) return formError('Another class in this school already uses this name.');
+    const owner = chosenTeacher(u.school); if(!owner) return;
+    data.classes.push({ className:name, school:u.school, owner, goals:{...defaultGoals}, periods:{...defaultPeriods}, students:[] });
     data.activeClass = data.classes.length-1; classView='detail'; studentIndex=0;
     persist(); closeModal(); render(); toast('Class created.');
   } else if(mode==='student'){
-    const name=$('studentName').value.trim(), id=$('schoolId').value.trim(), sn=$('deviceSn').value.trim();
-    if(!name || !validID(id)) return formError('Enter a name and a school ID with 3–32 letters, numbers, hyphens, or underscores.');
-    if(cls().students.some((s,i)=> i!==editIndex && s.id.toLowerCase()===id.toLowerCase())) return formError('This school ID already belongs to another student.');
-    if(editIndex<0){ cls().students.push({name,id,sn,weeks:zeroWeeks(),overrides:{}}); toast('Student added.'); }
-    else { Object.assign(cls().students[editIndex], {name,id,sn}); toast('Student updated.'); }
+    const name=$('studentName').value.trim(), id=$('studentId').value.trim();
+    if(!name) return formError('Enter the student name.');
+    if(!validID(id)) return formError('Enter a Student ID with 3–32 letters, numbers, hyphens, or underscores.');
+    if(studentIdTaken(id, editIndex<0 ? null : cls().students[editIndex])) return formError('Another student already has this Student ID.');
+    if($('studentClass')){
+      // Chosen on the Classes list: only a class this user may manage.
+      const ci = Number($('studentClass').value);
+      if(!myClasses().includes(ci)) return formError('Choose one of your classes.');
+      data.activeClass = ci;
+    }
+    if(editIndex<0){ cls().students.push({name,id,sn:'',weeks:zeroWeeks(),overrides:{}}); toast(name + ' added to ' + cls().className + '.'); }
+    else { Object.assign(cls().students[editIndex], {name,id}); toast('Student updated.'); }
     persist(); closeModal(); render();
   } else if(mode==='upload'){
+    let skipped = 0;
     for(const s of staged){
-      const found = cls().students.find(x=>x.id.toLowerCase()===s.id.toLowerCase());
+      const found = inThisClass(s);
       if(found) found.name=s.name;
+      else if(studentIdTaken(s.id, null)) skipped++;
       else cls().students.push({name:s.name,id:s.id,sn:'',weeks:zeroWeeks(),overrides:{}});
     }
-    persist(); closeModal(); render(); toast(staged.length + ' student(s) applied to the roster.');
+    persist(); closeModal(); render();
+    toast((staged.length - skipped) + ' student(s) applied to the roster.' + (skipped ? ' ' + skipped + ' skipped: Student ID used in another class.' : ''));
   } else if(mode==='goal'){
     const k=$('goalFunction').dataset.value, n=Number($('goalMinutes').value);
     if(!Number.isInteger(n) || n<1 || n>240) return formError('Enter a target from 1 to 240 minutes.');
@@ -1795,8 +2513,19 @@ $('modalSave').onclick = ()=>{
 };
 
 $('exportCSVBtn').onclick = ()=>{
+  // A summary report exports the table on screen.
+  if(reportMode==='group'){
+    if(!lastReport) return toast('Nothing to export for these filters.', true);
+    const csv = [lastReport.head, ...lastReport.rows].map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download = 'scanmarker-max-report-' + lastReport.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '.csv';
+    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+    return toast('CSV exported.');
+  }
+  if(!cls().students.length) return toast('Add students to export a report.', true);
   const ss = reportType==='class' ? cls().students : [cls().students[studentIndex]];
-  const rows = [['Student','School ID','Date','Reading minutes','Reading goal','Dictionary minutes','Dictionary goal','Translation minutes','Translation goal','Total minutes','All goals met']];
+  const rows = [['Student','Student ID','Date','Reading minutes','Reading goal','Dictionary minutes','Dictionary goal','Translation minutes','Translation goal','Total minutes','All goals met']];
   for(const s of ss) for(let i=0;i<days.length;i++){
     const d=daily(s)[i], g=targetArray(s);
     rows.push([s.name,s.id,days[i],d[0],g[0],d[1],g[1],d[2],g[2],sum(d),metDay(s,i)?'Yes':'No']);
