@@ -44,6 +44,20 @@
     transition:width .3s ease;
   }
   .side.expanded{width:264px;}
+  /* Level colours (review 9 Dec): the menu stays black; only the level text changes colour.
+     Teacher = white (black text would not show on the black menu), school manager = green, district = blue. */
+  #brandSub,#accRole{font-weight:700;}
+  #brandSub{white-space:normal;line-height:1.3;}  /* "School manager dashboard" wraps to two lines */
+  body.lvl-teacher #brandSub,body.lvl-teacher #accRole{color:#ffffff;}
+  body.lvl-manager #brandSub,body.lvl-manager #accRole{color:#4ade80;}
+  body.lvl-district #brandSub,body.lvl-district #accRole{color:#60a5fa;}
+  .nav-item.locked{opacity:.38;cursor:not-allowed;}
+  .nav-item.locked:hover{color:var(--sidebar-text-dim);}
+  .nav-item .lock{width:13px;height:13px;margin-left:auto;flex:none;opacity:0;}
+  .side.expanded .nav-item.locked .lock,.side.open .nav-item.locked .lock{opacity:1;}
+  body.lvl-district #addStudentAnyBtn, body.lvl-district #editClassBtn, body.lvl-district #lmsBtn,
+  body.lvl-district #uploadBtn, body.lvl-district #addStudentBtn, body.lvl-district [data-edit-student]{display:none !important;}
+  .note-input[readonly]{background:#f6f6f7;color:#4b5565;cursor:default;}
 
   .brand{display:flex;align-items:center;gap:12px;padding:18px 14px 20px;}
   .brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(155deg,#ff8a4d,var(--orange) 55%,var(--orange-dark));
@@ -579,7 +593,7 @@
       <div class="brand-mark">S</div>
       <div class="brand-text">
         <div class="brand-name"><span class="brand-s">scan</span>marker</div>
-        <div class="brand-sub">Teacher Dashboard</div>
+        <div class="brand-sub" id="brandSub">Teacher Dashboard</div>
       </div>
       <button type="button" class="pin-btn" id="pinBtn" onclick="togglePin()" title="Keep menu open" aria-label="Keep menu open">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3Z"/><path d="M12 15v5"/></svg>
@@ -605,10 +619,6 @@
       <button class="nav-item" data-view="reports">
         <span class="icon-container"><svg class="navicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 17v-4M12.5 17v-6M15.5 17v-2.5"/></svg></span>
         <span class="nav-label">Reports</span>
-      </button>
-      <button class="nav-item" data-view="schools" id="navSchools">
-        <span class="icon-container"><svg class="navicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M10 21v-5h4v5"/></svg></span>
-        <span class="nav-label">Schools</span>
       </button>
       <button class="nav-item" data-view="administrator" id="navAdmin">
         <span class="icon-container"><svg class="navicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.3c2 .7 3.5 2.6 3.5 5.7"/></svg></span>
@@ -796,7 +806,7 @@
                 <div class="dropdown-menu" data-dropdown-menu></div>
               </div>
             </div>
-            <button class="btn" data-go="goals">Edit goals</button>
+            <button class="btn" data-go="goals" id="analyticsGoalsBtn">Edit goals</button>
           </div>
           <div class="grid3" id="analyticsCards"></div>
           <div class="grid2" style="margin-top:16px">
@@ -827,7 +837,7 @@
           <div class="top">
             <div>
               <h1 class="page-title">Goals</h1>
-              <p class="sub">Set class practice targets, then adjust them for individual students.</p>
+              <p class="sub" id="goalsSub">Set class practice targets, then adjust them for individual students.</p>
             </div>
             <div class="actions">
               <div class="dropdown" data-class-dropdown>
@@ -924,7 +934,7 @@
             </div>
           </div>
           <div class="card" style="margin-top:16px">
-            <h2>Teacher note</h2>
+            <h2 id="reportNoteTitle">Teacher note</h2>
             <textarea class="note-input" id="reportNote" aria-label="Teacher note"></textarea>
             <p class="fine" style="margin-top:8px">This report documents use of reading support and practice goals. Use assessments and student work to discuss academic growth. Share through school-approved channels.</p>
           </div>
@@ -1278,22 +1288,34 @@ function positionChartTip(e){
 function hideChartTip(){ $('chartTip').classList.remove('show'); }
 
 // ---------------- nav / sidebar ----------------
+// Same menu for every level (review 9 Dec); what a level can open differs. District = the Administrator account.
+const LEVEL = { Teacher:{cls:'lvl-teacher', title:'Teacher Dashboard', name:'Teacher'},
+                Manager:{cls:'lvl-manager', title:'School Manager Dashboard', name:'School manager'},
+                Administrator:{cls:'lvl-district', title:'District Dashboard', name:'District'} };
+// Pages a level may not open: teachers do not manage users. The District sees every school's classes, view only.
+const LOCKED = { Teacher:['administrator'], Manager:[], Administrator:[] };
+const isDistrict = () => currentUser()?.role==='Administrator';
+const seesTeachers = () => ['Manager','Administrator'].includes(currentUser()?.role);  // teacher switcher on class pages
+const isLocked = v => (LOCKED[currentUser()?.role] || []).includes(v);
+const canEditGoals = () => currentUser()?.role==='Teacher';   // only the teacher changes goals
+const canEditNotes = () => currentUser()?.role==='Teacher';   // admins read teacher notes, never edit them
 function nav(v){
   const role = currentUser()?.role;
+  if(role==='Administrator' && v==='overview') v = 'schools';  // the District overview is the schools overview
   if(v==='schools' && role!=='Administrator') v = 'overview';  // only the Administrator sees every school
-  if(role==='Administrator' && !['schools','administrator','reports'].includes(v)) v = 'schools';  // and nothing with student names
   if(v==='administrator' && role!=='Administrator' && role!=='Manager') v = 'overview';  // teachers have no User management page
   if(v==='classes' && viewAll) classView = 'list';  // coming from "All classes": show the list, not one class
   if(!myClasses().length && !['administrator','schools','reports'].includes(v)){ v = role==='Administrator' ? 'schools' : 'classes'; classView = 'list'; }  // nothing to show until a class exists
   current = v;
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active', x.id===v));
-  document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active', x.dataset.view===v));
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active', x.dataset.view===(v==='schools' ? 'overview' : v)));
   closeSidebar();
   render();
   document.querySelector('.content').scrollTop = 0;
 }
 // The sidebar's Classes link always opens the class list (also when a class is already open), like "← All classes".
 document.querySelectorAll('.nav-item[data-view]').forEach(b=> b.onclick = ()=>{
+  if(isLocked(b.dataset.view)) return toast('Not available at the ' + LEVEL[currentUser().role].name + ' level.', true);
   if(b.dataset.view==='classes') classView = 'list';
   nav(b.dataset.view);
 });
@@ -1348,14 +1370,14 @@ document.querySelectorAll('[data-class-dropdown]').forEach(dd=> dd.insertAdjacen
 document.querySelectorAll('[data-teacher-slot]').forEach(slot=> slot.outerHTML = TEACHER_SWITCHER);
 // The classes shown in switchers and on the Classes list: a school manager's teacher choice narrows their classes.
 const browseClasses = () => { const mine = myClasses();
-  if(currentUser()?.role!=='Manager' || viewTeacher==='all') return mine;
+  if(!seesTeachers() || viewTeacher==='all') return mine;
   return mine.filter(i=> viewTeacher==='none' ? ownerIndex(data.classes[i])<0 : ownerIndex(data.classes[i])===Number(viewTeacher)); };
 function syncTeacherSwitchers(){
-  const u = currentUser(), manager = u?.role==='Manager';
+  const u = currentUser(), manager = seesTeachers();
   // Teachers who have classes in the school, plus "No teacher assigned" when a class has none.
   const owners = manager ? [...new Set(myClasses().map(i=>ownerIndex(data.classes[i])))] : [];
   const teachers = owners.filter(o=>o>=0).sort((a,b)=> data.users[a].name.localeCompare(data.users[b].name));
-  const items = [['all','All teachers'], ...teachers.map(o=>[String(o), data.users[o].name]), ...(owners.includes(-1) ? [['none','No teacher assigned']] : [])];
+  const items = [['all','All teachers'], ...teachers.map(o=>[String(o), data.users[o].name + (isDistrict() ? ' · ' + schoolName(data.users[o].school) : '')]), ...(owners.includes(-1) ? [['none','No teacher assigned']] : [])];
   if(!items.some(([v])=>v===viewTeacher)) viewTeacher = 'all';
   document.querySelectorAll('[data-teacher-dropdown]').forEach(dd=>{
     dd.style.display = manager ? '' : 'none';
@@ -1612,7 +1634,10 @@ function renderAnalytics(){
 function renderGoals(){
   const C = cls(), all = showingAll(), n = C.students.length;
   // "All classes" is a read-only view: goals are set per class, so editing needs one class picked.
-  $('addClassGoalBtn').style.display = all ? 'none' : '';
+  const edit = canEditGoals() && !all;
+  $('addClassGoalBtn').style.display = edit ? '' : 'none';
+  $('goalsSub').textContent = canEditGoals() ? 'Set class practice targets, then adjust them for individual students.'
+    : 'Class and student practice targets. Only the class teacher can change goals.';
   $('goalsDayLabel').textContent = days[4] + ' · minutes used / assigned goal' + (all ? ' · pick one class to edit goals' : '');
   $('classGoalCards').innerHTML = keys.map(k=>{
     const met = C.students.filter(s=> daily(s)[4][keys.indexOf(k)] >= target(s,k)).length;
@@ -1626,7 +1651,7 @@ function renderGoals(){
     `<tr><td><strong>${esc(s.name)}</strong><div class="fine">${esc(s.id)}${(s.ownGoals ?? Object.keys(s.overrides).length)?' · individual goal':''}</div></td>
       ${keys.map((k,j)=>`<td>${daily(s)[4][j]} / ${target(s,k)} min</td>`).join('')}
       <td><span class="badge ${metDay(s,4)?'':'partial'}">${metDay(s,4)?'Met':'In progress'}</span></td>
-      <td>${all ? '' : `<button class="btn-link" data-goal-student="${i}">Edit goals</button>`}</td></tr>`
+      <td>${edit ? `<button class="btn-link" data-goal-student="${i}">Edit goals</button>` : ''}</td></tr>`
   ).join('');
   document.querySelectorAll('[data-goal-student]').forEach(b=> b.onclick = ()=>openGoal(Number(b.dataset.goalStudent)));
 }
@@ -1695,6 +1720,9 @@ function syncReportFilters(){
 
 function renderReports(){
   const u = currentUser(); if(!u) return;
+  $('reportNote').readOnly = !canEditNotes();
+  $('reportNoteTitle').textContent = canEditNotes() ? 'Teacher note' : 'Teacher note (read only)';
+  $('analyticsGoalsBtn').style.display = canEditGoals() ? '' : 'none';  // only the teacher changes goals
   const classes = syncReportFilters();
   const admin = u.role==='Administrator';
   $('reportsSub').textContent = admin
@@ -2131,17 +2159,17 @@ const schoolName = id => data.schools.find(s=>s.id===id)?.name || (id ? 'Unknown
 const schoolByName = name => data.schools.find(s=> s.name.toLowerCase()===name.trim().toLowerCase()) || null;
 const currentUser = () => !session ? null : data.users.find(p=> sameEmail(p.email, session.email) && p.role===session.role && (p.school||'')===(session.school||'') && p.status==='Active') || null;
 const isCurrent = p => { const u = currentUser(); return !!u && u === p; };
-// A school manager sees every class in their school; a teacher the classes they own there. The Administrator sees
-// per-school totals only (Schools page), not classes or students, so student data stays with the school.
+// A school manager sees every class in their school; a teacher the classes they own there. The District
+// (Administrator) sees every class in every school, but cannot change classes, students or goals.
 const mayView = c => { const u = currentUser(); if(!u) return false;
-  if(u.role==='Administrator') return false;
+  if(u.role==='Administrator') return true;  // District: every school, view only
   if(c.school!==u.school) return false;
   return u.role==='Manager' || sameEmail(c.owner||'', u.email); };
 const canCreateClass = () => { const r = currentUser()?.role; return r==='Manager' || r==='Teacher'; };  // per the mail; the Administrator adds schools, not classes
 const myClasses = () => data.classes.map((_,i)=>i).filter(i=>mayView(data.classes[i]));
 const ownerName = c => data.users.find(p=> c.owner && p.school===c.school && sameEmail(p.email, c.owner))?.name || 'Not assigned';
 // A school manager looking at all teachers sees whose class it is in the class switcher.
-const classLabel = c => currentUser()?.role==='Manager' && viewTeacher==='all' ? c.className + ' · ' + ownerName(c) : c.className;
+const classLabel = c => seesTeachers() && viewTeacher==='all' ? c.className + ' · ' + ownerName(c) : c.className;
 function ensureClass(){
   // Keep the open class inside what this user may see, and inside a school manager's teacher choice.
   const shown = browseClasses().length ? browseClasses() : myClasses();
@@ -2176,17 +2204,21 @@ function signOut(){
 function applyAuth(){
   const u = currentUser();
   document.body.classList.toggle('signed-out', !u);
-  $('navAdmin').style.display = u && (u.role==='Administrator' || u.role==='Manager') ? '' : 'none';
-  $('navSchools').style.display = u && u.role==='Administrator' ? '' : 'none';
-  // The class pages hold student names, so the Administrator does not get them (Reports shows them totals only).
-  ['overview','classes','analytics','goals'].forEach(v=>{
-    const item = document.querySelector(`.nav-item[data-view="${v}"]`);
-    if(item) item.style.display = u && u.role==='Administrator' ? 'none' : '';
+  // One menu for all levels. Pages a level cannot open stay in the menu, greyed out with a lock.
+  Object.values(LEVEL).forEach(l=> document.body.classList.remove(l.cls));
+  if(u) document.body.classList.add(LEVEL[u.role].cls);
+  $('brandSub').textContent = u ? LEVEL[u.role].title : 'Teacher Dashboard';
+  document.querySelectorAll('.nav-item[data-view]').forEach(item=>{
+    const locked = !!u && isLocked(item.dataset.view);
+    item.classList.toggle('locked', locked);
+    item.setAttribute('aria-disabled', locked);
+    item.title = locked ? 'Not available at your level' : '';
+    if(!item.querySelector('.lock')) item.insertAdjacentHTML('beforeend','<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>');
   });
   $('account').hidden = !u;
   if(u){
     $('accAvatar').textContent = initials(u.name); $('accName').textContent = u.name;
-    $('accRole').textContent = u.role==='Administrator' ? ROLE_LABEL[u.role] : ROLE_LABEL[u.role] + ' · ' + schoolName(u.school);
+    $('accRole').textContent = u.role==='Administrator' ? 'District administrator' : ROLE_LABEL[u.role] + ' · ' + schoolName(u.school);
     $('accountRow').title = u.name;
     const blocked = (current==='schools' && u.role!=='Administrator') || (current==='administrator' && u.role==='Teacher');
     if(blocked) nav(homeView());
@@ -2340,6 +2372,7 @@ function dropdownHtml(id){
    </div>`;
 }
 function openGoal(i=null){
+  if(!canEditGoals()) return toast('Only the class teacher can change goals.', true);
   mode='goal'; editIndex=i;
   const k='reading';
   show(i===null?'Add class goal':'Edit goals for '+cls().students[i].name,
