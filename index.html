@@ -163,7 +163,9 @@
   .grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:15px;}
   .grid3 > *, .grid2 > *{min-width:0;}
   @media (max-width:900px){.grid3{grid-template-columns:repeat(2,1fr);} .grid2{grid-template-columns:1fr;}}
-  @media (max-width:600px){.grid3{grid-template-columns:1fr;} .content{padding:18px 16px 60px;}}
+    .grid3.grid4{grid-template-columns:repeat(4,1fr);}
+  @media (max-width:1100px){.grid3.grid4{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:600px){.grid3, .grid3.grid4{grid-template-columns:1fr;} .content{padding:18px 16px 60px;}}
 
   .class-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;}
   @media (max-width:340px){ .class-grid{grid-template-columns:1fr;} }
@@ -770,7 +772,7 @@
           <div class="top">
             <div>
               <h1 class="page-title">Student analytics</h1>
-              <p class="sub">Review time against daily Reading, Dictionary, and Translation goals.</p>
+              <p class="sub">Review time against daily Reading, Dictionary, Translation, and Speak goals.</p>
             </div>
             <div class="actions">
               <div class="dropdown" data-class-dropdown>
@@ -808,7 +810,7 @@
             </div>
             <button class="btn" data-go="goals" id="analyticsGoalsBtn">Edit goals</button>
           </div>
-          <div class="grid3" id="analyticsCards"></div>
+          <div class="grid3 grid4" id="analyticsCards"></div>
           <div class="grid2" style="margin-top:16px">
             <div class="card">
               <div class="rowhead"><h2>Practice time by day</h2><span class="fine" id="analyticsTarget"></span></div>
@@ -825,7 +827,7 @@
             <h2>Daily detail</h2>
             <div class="table-scroll">
               <table>
-                <thead><tr><th>Day</th><th>Reading</th><th>Dictionary</th><th>Translation</th><th>Total</th><th>All goals</th></tr></thead>
+                <thead><tr><th>Day</th><th>Reading</th><th>Dictionary</th><th>Translation</th><th>Speak</th><th>Total</th><th>All goals</th></tr></thead>
                 <tbody id="analyticsRows"></tbody>
               </table>
             </div>
@@ -857,12 +859,12 @@
               <button class="btn btn-primary" id="addClassGoalBtn">+ Add class goal</button>
             </div>
           </div>
-          <div class="grid3" id="classGoalCards"></div>
+          <div class="grid3 grid4" id="classGoalCards"></div>
           <div class="card" style="margin-top:16px">
             <div class="rowhead"><h2>Student goals and today's use</h2><span class="fine" id="goalsDayLabel"></span></div>
             <div class="table-scroll">
               <table>
-                <thead><tr><th>Student</th><th>Reading</th><th>Dictionary</th><th>Translation</th><th>All goals</th><th></th></tr></thead>
+                <thead><tr><th>Student</th><th>Reading</th><th>Dictionary</th><th>Translation</th><th>Speak</th><th>All goals</th><th></th></tr></thead>
                 <tbody id="goalRows"></tbody>
               </table>
             </div>
@@ -1047,16 +1049,16 @@ const weekOptions=[
 let days = weekOptions[2].days;
 function syncDays(){ days = weekOptions.find(w=>w.id===data.activeWeek).days; }
 
-const keys=['reading','dictionary','translation'];
-const labels={reading:'Reading',dictionary:'Dictionary',translation:'Translation'};
-const colors={reading:'#3165e6',dictionary:'#16a6a0',translation:'#e9a124'};
-const icons={reading:'▤',dictionary:'⌕',translation:'文'};
+const keys=['reading','dictionary','translation','speak'];
+const labels={reading:'Reading',dictionary:'Dictionary',translation:'Translation',speak:'Speak'};
+const colors={reading:'#3165e6',dictionary:'#16a6a0',translation:'#e9a124',speak:'#8b5cf6'};
+const icons={reading:'▤',dictionary:'⌕',translation:'文',speak:'🔊'};
 
-const defaultGoals = {reading:10,dictionary:5,translation:10};
-const defaultPeriods = {reading:'Every school day',dictionary:'Every school day',translation:'Every school day'};
+const defaultGoals = {reading:10,dictionary:5,translation:10,speak:5};
+const defaultPeriods = {reading:'Every school day',dictionary:'Every school day',translation:'Every school day',speak:'Every school day'};
 
 function zeroWeeks(){
-  return Object.fromEntries(weekOptions.map(w=>[w.id, [0,1,2,3,4].map(()=>[0,0,0])]));
+  return Object.fromEntries(weekOptions.map(w=>[w.id, [0,1,2,3,4].map(()=>[0,0,0,0])]));
 }
 function buildWeeks(dailyW3){
   const scale = factors => dailyW3.map((d,i)=> d.map(v=> Math.max(0, Math.round(v*factors[i]))));
@@ -1193,6 +1195,23 @@ data.classes.forEach(c=>{ if(typeof c.owner!=='string') c.owner=''; });
 // Saved before schools had a description: take the demo text for the demo schools.
 data.schools.forEach(sc=>{ if(typeof sc.description!=='string') sc.description = initial.schools.find(x=>x.id===sc.id)?.description || ''; });
 data.users.forEach(p=>{ (p.classes||[]).forEach(i=>{ const c=data.classes[i]; if(c && !c.owner) c.owner=p.email; }); delete p.classes; });
+/*
+ * Speak (the pen reads the text out loud) is the fourth function. Classes and students made before it existed get a
+ * Speak goal (half the Reading goal, at least 3 min) and demo Speak minutes in step with their Reading minutes.
+ */
+function addSpeak(d){
+  d.classes.forEach(c=>{
+    if(c.goals.speak==null) c.goals.speak = Math.max(3, Math.round(c.goals.reading/2));
+    if(c.periods.speak==null) c.periods.speak = c.periods.reading;
+    c.students.forEach(st=> Object.values(st.weeks||{}).forEach(w=> w.forEach(day=>{
+      if(day.length===3){
+        const rg = st.overrides.reading ?? c.goals.reading;
+        day.push(rg ? Math.round(day[0]/rg*(st.overrides.speak ?? c.goals.speak)) : 0);
+      }
+    })));
+  });
+}
+addSpeak(initial); addSpeak(data);  // runs on every load; days that already have Speak are left alone
 syncDays();
 
 let current='overview', studentIndex=0, selectedDay=4, reportType='student', mode='', editIndex=-1, staged=[];
@@ -1208,7 +1227,7 @@ const $ = id => document.getElementById(id);
  * (a school manager's teacher choice narrows it) as one combined, read-only class. Each student keeps their own
  * class goals, and their name shows the class, e.g. "Maya R. (Class 1)". Other pages always use one real class.
  */
-let viewAll = false;
+let viewAll = true;  // "All teachers" + "All classes" is the default view
 const ALL_VIEWS = ['overview','analytics','goals'];
 const showingAll = () => viewAll && ALL_VIEWS.includes(current);
 const cls = () => showingAll() ? combinedClass() : data.classes[data.activeClass];
@@ -1396,7 +1415,7 @@ function toggleTeacherDropdown(trigger){
   if(willOpen) dd.classList.add('open');
 }
 function chooseTeacher(v){
-  viewTeacher = v; closeAllDropdowns(); studentIndex = 0;
+  viewTeacher = v; viewAll = true; closeAllDropdowns(); studentIndex = 0;  // a picked teacher starts on all their classes
   const list = browseClasses();
   if(list.length && !list.includes(data.activeClass)){ data.activeClass = list[0]; studentIndex = 0; }
   persist(); render();
@@ -1667,7 +1686,7 @@ function renderGoals(){
  * repTeacher is a user index, or 'none' for classes without a teacher.
  */
 let repSchool='all', repTeacher='all', repClass='all', reportMode='group', lastReport=null;
-const resetReportFilters = () => { repSchool='all'; repTeacher='all'; repClass='all'; viewTeacher='all'; viewAll=false; };
+const resetReportFilters = () => { repSchool='all'; repTeacher='all'; repClass='all'; viewTeacher='all'; viewAll=true; };
 // Days on which a student met all their goals in class c (their own goal, else the class goal).
 const classMetDays = (c,s) => days.filter((_,d)=> daily(s)[d].every((n,i)=> n >= (s.overrides[keys[i]] ?? c.goals[keys[i]]))).length;
 const classTargets = (c,s) => keys.map(k=> s.overrides[k] ?? c.goals[k]);
@@ -1782,11 +1801,11 @@ function renderReports(){
 
   let head, rows;
   if(rowsBy==='day'){
-    head = ['Day','Reading','Dictionary','Translation','Total'];
+    head = ['Day','Reading','Dictionary','Translation','Speak','Total'];
     rows = days.map((d,i)=>[d, ...t.series[i].map(v=>v+' min'), sum(t.series[i])+' min']);
   } else {
     const first = {school:'School', teacher:'Teacher', class:'Class'}[rowsBy];
-    head = [first, ...(rowsBy==='class' ? [] : ['Classes']), 'Students', 'Reading', 'Dictionary', 'Translation', 'Total', 'Minutes vs goal', 'Goal days met'];
+    head = [first, ...(rowsBy==='class' ? [] : ['Classes']), 'Students', 'Reading', 'Dictionary', 'Translation', 'Speak', 'Total', 'Minutes vs goal', 'Goal days met'];
     rows = groups.map(gr=>{ const a = aggregate(gr.idx);
       return [gr.label, ...(rowsBy==='class' ? [] : [a.classes]), a.students, ...a.actual.map(v=>v+' min'), a.total+' min',
         (a.goalTotal ? Math.round(a.total/a.goalTotal*100) : 0)+'%', a.met+' / '+a.possible]; });
@@ -1827,7 +1846,7 @@ function renderClassReports(){
   $('reportSub').textContent = (isClass?'Class':'Student') + ' practice activity · ' + weekOptions.find(w=>w.id===data.activeWeek).label;
   $('reportStats').innerHTML = `
     <div class="mini"><span>Total practice</span><b>${total} min</b><small>of ${goal} min goal</small></div>
-    <div class="mini"><span>Minutes vs goal</span><b>${goal? Math.round(total/goal*100):0}%</b><small>All three functions</small></div>
+    <div class="mini"><span>Minutes vs goal</span><b>${goal? Math.round(total/goal*100):0}%</b><small>All four functions</small></div>
     <div class="mini"><span>${isClass?'Student-days':'Days'} all goals met</span><b>${met} / ${isClass?ss.length*5:5}</b><small>Selected period</small></div>`;
   $('reportGoals').innerHTML = keys.map((k,i)=>{
     const pct = g[i] ? Math.round(Math.min(100,actual[i]/g[i]*100)) : 0;
@@ -1841,14 +1860,14 @@ function renderClassReports(){
   $('reportLegend').innerHTML = legend();
   $('reportTableTitle').textContent = isClass ? 'Student summary' : 'Daily activity';
   $('reportHead').innerHTML = isClass
-    ? '<tr><th>Student</th><th>Reading</th><th>Dictionary</th><th>Translation</th><th>Total</th><th>Goals met</th></tr>'
-    : '<tr><th>Day</th><th>Reading</th><th>Dictionary</th><th>Translation</th><th>Total</th><th>Goals</th></tr>';
+    ? '<tr><th>Student</th><th>Reading</th><th>Dictionary</th><th>Translation</th><th>Speak</th><th>Total</th><th>Goals met</th></tr>'
+    : '<tr><th>Day</th><th>Reading</th><th>Dictionary</th><th>Translation</th><th>Speak</th><th>Total</th><th>Goals</th></tr>';
   $('reportRows').innerHTML = isClass
     ? ss.map(x=>`<tr><td><strong>${esc(x.name)}</strong><div class="fine">${esc(x.id)}</div></td>${minutes(x).map((v,i)=>`<td>${v} / ${target(x,keys[i])*5} min</td>`).join('')}<td>${weekActual(x)} min</td><td>${metDays(x)} / 5 days</td></tr>`).join('')
     : daily(s).map((d,i)=>`<tr><td><strong>${days[i]}</strong></td>${d.map((v,j)=>`<td>${v} / ${targetArray(s)[j]} min</td>`).join('')}<td>${sum(d)} min</td><td>${metDay(s,i)?'Met':'In progress'}</td></tr>`).join('');
   $('reportNote').value = isClass
-    ? `${cls().className} practiced across Reading, Dictionary, and Translation this week. Review individual patterns alongside assessments and adjust goals as needed.`
-    : `${s.name} used the pen during this week and met all three daily practice goals on ${met} of five school days. Review reading comprehension with a classroom assessment.`;
+    ? `${cls().className} practiced across Reading, Dictionary, Translation, and Speak this week. Review individual patterns alongside assessments and adjust goals as needed.`
+    : `${s.name} used the pen during this week and met all four daily practice goals on ${met} of five school days. Review reading comprehension with a classroom assessment.`;
 }
 
 // ---------------- team (school managers and teachers) ----------------
@@ -2558,10 +2577,10 @@ $('exportCSVBtn').onclick = ()=>{
   }
   if(!cls().students.length) return toast('Add students to export a report.', true);
   const ss = reportType==='class' ? cls().students : [cls().students[studentIndex]];
-  const rows = [['Student','Student ID','Date','Reading minutes','Reading goal','Dictionary minutes','Dictionary goal','Translation minutes','Translation goal','Total minutes','All goals met']];
+  const rows = [['Student','Student ID','Date','Reading minutes','Reading goal','Dictionary minutes','Dictionary goal','Translation minutes','Translation goal','Speak minutes','Speak goal','Total minutes','All goals met']];
   for(const s of ss) for(let i=0;i<days.length;i++){
     const d=daily(s)[i], g=targetArray(s);
-    rows.push([s.name,s.id,days[i],d[0],g[0],d[1],g[1],d[2],g[2],sum(d),metDay(s,i)?'Yes':'No']);
+    rows.push([s.name,s.id,days[i],d[0],g[0],d[1],g[1],d[2],g[2],d[3],g[3],sum(d),metDay(s,i)?'Yes':'No']);
   }
   const csv = rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a = document.createElement('a');
